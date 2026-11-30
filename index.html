@@ -281,6 +281,99 @@ function readReg() {
   return reg;
 }
 
+var DEFAULT_CLUB = { id: 'lxlx', name: '逻芯CLUB' };
+
+/** 直接读某个群的数据（不切换当前群） */
+function readGroup(gid) {
+  try {
+    var raw = wx.getStorageSync(KEY_PREFIX + gid);
+    if (raw && typeof raw === 'object') return raw;
+    if (raw && typeof raw === 'string') return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+}
+
+function ensureClubs(reg) {
+  if (!reg.clubs || !reg.clubs.length) {
+    reg.clubs = [{ id: DEFAULT_CLUB.id, name: DEFAULT_CLUB.name, owner: deviceId(), groups: {} }];
+  }
+  reg.clubs.forEach(function (c) { c.groups = c.groups || {}; });
+  return reg;
+}
+
+function clubs() {
+  var reg = ensureClubs(bootReg());
+  return reg.clubs.map(function (c) {
+    return { id: c.id, name: c.name, owner: c.owner, pending: pendingCount(c), isMine: c.owner === deviceId() };
+  });
+}
+function pendingCount(c) {
+  var n = 0;
+  for (var k in c.groups) if (c.groups[k] === 'pending') n++;
+  return n;
+}
+function clubOf(gid) {
+  var reg = ensureClubs(bootReg());
+  var g = gid || reg.currentId;
+  for (var i = 0; i < reg.clubs.length; i++) {
+    var st = reg.clubs[i].groups[g];
+    if (st) return { id: reg.clubs[i].id, name: reg.clubs[i].name, status: st, owner: reg.clubs[i].owner === deviceId() };
+  }
+  return null;
+}
+function createClub(name) {
+  var reg = ensureClubs(bootReg());
+  var nm = String(name || '').trim().slice(0, 20);
+  if (!nm) return null;
+  var c = { id: 'c_' + Date.now().toString(36), name: nm, owner: deviceId(), groups: {} };
+  reg.clubs.push(c);
+  writeReg(reg);
+  return c;
+}
+/** 群申请加入 club：club 管理员就是自己时直接通过，否则 pending */
+function joinClub(clubId, gid) {
+  var reg = ensureClubs(bootReg());
+  var c = reg.clubs.filter(function (x) { return x.id === clubId; })[0];
+  if (!c) return null;
+  var g = gid || reg.currentId;
+  c.groups[g] = (c.owner === deviceId()) ? 'approved' : 'pending';
+  writeReg(reg);
+  var db = readGroup(g) || { members: [], sessions: [] };
+  db.group = db.group || {}; db.group.clubId = clubId; db.group.clubStatus = c.groups[g];
+  try { wx.setStorageSync(KEY_PREFIX + g, db); } catch (e) {}
+  return c.groups[g];
+}
+function approveClub(clubId, gid, accept) {
+  var reg = ensureClubs(bootReg());
+  var c = reg.clubs.filter(function (x) { return x.id === clubId; })[0];
+  if (!c || c.owner !== deviceId()) return false;
+  if (accept) c.groups[gid] = 'approved'; else delete c.groups[gid];
+  writeReg(reg);
+  var db = readGroup(gid);
+  if (db && db.group) { db.group.clubId = accept ? clubId : ''; db.group.clubStatus = c.groups[gid] || ''; }
+  try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e) {}
+  return true;
+}
+/** club 排行：把已通过审批的群的战绩按姓名合并 */
+function clubRank(clubId) {
+  var reg = ensureClubs(bootReg());
+  var c = reg.clubs.filter(function (x) { return x.id === clubId; })[0];
+  if (!c) return { name: '', groups: 0, rows: [] };
+  var members = [], sessions = [], seen = {};
+  var cnt = 0;
+  Object.keys(c.groups).forEach(function (gid) {
+    if (c.groups[gid] !== 'approved') return;
+    var db = readGroup(gid);
+    if (!db || !db.members) return;
+    cnt++;
+    db.members.forEach(function (m) {
+      if (!seen[m.name]) { seen[m.name] = { id: m.id, name: m.name, gender: m.gender || 'M', joinedAt: m.joinedAt || 0 }; members.push(seen[m.name]); }
+    });
+    (db.sessions || []).forEach(function (x) { sessions.push(x); });
+  });
+  return { name: c.name, groups: cnt, members: members, sessions: sessions };
+}
+
 function writeReg(reg) {
   try { wx.setStorageSync(REG_KEY, reg); } catch (e) { lastErr = e; }
 }
@@ -306,7 +399,8 @@ function bootReg() {
 
   reg = {
     currentId: gid,
-    list: [{ id: gid, name: db.group.name, code: db.group.cloudId || '', updatedAt: Date.now(), seeded: !!db.seeded }]
+    list: [{ id: gid, name: db.group.name, code: db.group.cloudId || '', updatedAt: Date.now(), seeded: !!db.seeded }],
+    clubs: [{ id: DEFAULT_CLUB.id, name: DEFAULT_CLUB.name, owner: deviceId(), groups: {} }]
   };
   writeReg(reg);
   return reg;
@@ -450,6 +544,23 @@ function liveGroupId(prefer) {
   var reg = readReg();
   if (reg && reg.currentId) return reg.currentId;
   return prefer || currentGroupId();
+}
+
+/** 把一份默认名单灌进空群（来自网站上的 seed.json） */
+function applySeed(db, names) {
+  if (!db || !db.members) return false;
+  if (db.members.length || (db.sessions || []).length) return false;
+  var list = (names || []).map(function (n) {
+    var nm = typeof n === 'string' ? n : (n && n.name);
+    var gender = (n && n.gender === 'F') ? 'F' : 'M';
+    if (!nm) return null;
+    return { id: 'm' + (Math.random().toString(36).slice(2, 8)), name: String(nm).trim().slice(0, 12), gender: gender, joinedAt: Date.now() };
+  }).filter(Boolean);
+  if (!list.length) return false;
+  db.members = list;
+  db.seeded = true;
+  saveLocal(db);
+  return true;
 }
 
 /** 自动备份摘要 */
@@ -891,6 +1002,15 @@ module.exports = {
   REG_KEY: REG_KEY,
   BAK_LAST: BAK_LAST,
   snapList: snapList,
+  clubs: clubs,
+  readGroup: readGroup,
+  clubOf: clubOf,
+  createClub: createClub,
+  joinClub: joinClub,
+  approveClub: approveClub,
+  clubRank: clubRank,
+  applySeed: applySeed,
+  DEFAULT_CLUB: DEFAULT_CLUB,
   visibleGroups: visibleGroups,
   deviceId: deviceId,
   role: role,
@@ -2567,6 +2687,82 @@ function toast(msg) {
 function db() { return store.load(); }
 
 /* ---------- 视图 ---------- */
+var pkState = { mode: 'doubles', sel: [], s1: '', s2: '' };
+
+function renderPK() {
+  var d = db();
+  var need = pkState.mode === 'doubles' ? 4 : 2;
+  var chips = '<span class="chip' + (pkState.mode === 'doubles' ? ' on' : '') + '" data-act="pkMode" data-v="doubles">双打 2v2</span>' +
+    '<span class="chip' + (pkState.mode === 'singles' ? ' on' : '') + '" data-act="pkMode" data-v="singles">单打 1v1</span>';
+  var rows = d.members.map(function (m) {
+    var on = pkState.sel.indexOf(m.id) >= 0;
+    return '<div class="row' + (on ? ' on' : '') + '" data-act="pkPick" data-id="' + m.id + '">' +
+      '<div class="grow"><div class="nm">' + esc(m.name) + (m.gender === 'F' ? ' <span class="sub">女</span>' : '') + '</div></div>' +
+      '<span class="lnk">' + (on ? '已选' : '选') + '</span></div>';
+  }).join('') || '<div class="empty">还没有成员，先去「成员」页加人</div>';
+  return '<div class="card"><div class="card-h"><b>单局 PK</b><span class="sub">临时打一局，成绩照样计入排行</span></div>' +
+    '<div class="chips">' + chips + '</div>' +
+    '<div class="sub" style="margin-top:8px">已选 ' + pkState.sel.length + '/' + need + ' 人（按选择顺序：前 ' + (need / 2) + ' 个为 A 队）</div>' +
+    '<div class="mlist">' + rows + '</div>' +
+    '<div class="quickadd" style="margin-top:10px"><input id="pkS1" class="inp" inputmode="numeric" placeholder="A 队比分" value="' + esc(pkState.s1) + '">' +
+    '<span class="sub">:</span><input id="pkS2" class="inp" inputmode="numeric" placeholder="B 队比分" value="' + esc(pkState.s2) + '"></div>' +
+    '<div class="btns"><button class="btn primary" data-act="pkSave">保存这一局</button>' +
+    '<button class="btn ghost" data-act="pkReset">清空</button></div>' +
+    '<div class="hint">分制沿用当前默认（21 分），让分会按性别自动算好。</div></div>';
+}
+
+function renderClub() {
+  var d = db();
+  var cur = store.clubOf ? store.clubOf() : null;
+  var list = store.clubs ? store.clubs() : [];
+  var h = '';
+  h += '<div class="card"><div class="card-h"><b>本群所属 Club</b><span class="sub">' + (cur ? cur.name + ' · ' + (cur.status === 'approved' ? '已通过' : '待审批') : '未加入') + '</span></div>';
+  if (!cur) {
+    h += '<div class="sub">加入后，本群战绩会汇入 Club 总排行。</div><div class="btns">';
+    list.forEach(function (c) {
+      h += '<button class="btn ghost" data-act="clubJoin" data-id="' + c.id + '">加入 ' + esc(c.name) + '</button>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="sub">Club 内的群：' + (store.clubRank(cur.id).groups || 0) + ' 个已通过审批。<br>' +
+      (cur.status === 'pending' ? '等待 Club 管理员审批，通过后自动出现在 Club 排行。' : '已通过，战绩已汇入 Club 排行。') + '</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><div class="card-h"><b>我管理的 Club</b><button class="mini" data-act="clubNew">＋ 新建 Club</button></div>';
+  var mine = list.filter(function (c) { return c.isMine; });
+  if (!mine.length) h += '<div class="sub">你还没有自己的 Club。新建后可以审批其他群的加入申请。</div>';
+  mine.forEach(function (c) {
+    var rk = store.clubRank(c.id);
+    h += '<div class="row" style="align-items:flex-start"><div class="grow"><div class="nm">' + esc(c.name) + '</div>' +
+      '<div class="sub">群 ' + rk.groups + ' 个 · 待审批 ' + c.pending + ' 个</div></div></div>';
+    // 待审批列表
+    var regPending = (function () {
+      try {
+        var reg = JSON.parse(localStorage.getItem(store.REG_KEY));
+        var club = (reg.clubs || []).filter(function (x) { return x.id === c.id; })[0];
+        if (!club) return [];
+        return Object.keys(club.groups).filter(function (g) { return club.groups[g] === 'pending'; });
+      } catch (e) { return []; }
+    })();
+    regPending.forEach(function (gid) {
+      var name = (store.listGroups().filter(function (g) { return g.id === gid; })[0] || {}).name || gid;
+      h += '<div class="row"><div class="grow"><div class="nm">' + esc(name) + '</div><div class="sub">申请加入</div></div>' +
+        '<span class="lnk" data-act="clubPass" data-club="' + c.id + '" data-id="' + gid + '">通过</span>' +
+        '<span class="lnk red" data-act="clubDeny" data-club="' + c.id + '" data-id="' + gid + '">拒绝</span></div>';
+    });
+    // Club 排行
+    var cr = store.clubRank(c.id);
+    var st2 = stats.compute(cr.sessions || [], cr.members || []);
+    h += '<table class="rk" style="margin-top:10rpx"><thead><tr><th>名次</th><th>球友</th><th>胜率</th><th>场次</th></tr></thead><tbody>' +
+      (st2.rank.slice(0, 20).map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + fmtPct(r.pct) + '</td><td>' + r.games + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="empty">还没有联赛数据</td></tr>') + '</tbody></table>';
+  });
+  h += '</div>';
+  return h;
+}
+
 function renderHome() {
   var d = db();
   var st = stats.compute(d.sessions, d.members);
@@ -2584,6 +2780,8 @@ function renderHome() {
     '<div><b>' + (st.rank.length ? Math.round(st.rank.reduce(function (a, r) { return a + r.pct; }, 0) / st.rank.length * 100) + '%' : '50%') + '</b><span>群平均胜率</span></div>' +
     '</div>' +
     '<button class="hero-btn" data-go="setup">发起一场轮转</button>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn ghost" data-go="pk">单局 PK</button>' +
+    '<button class="btn ghost" data-go="club">Club 排行</button></div>' +
     '</div>';
 
   var canM = store.canManage ? store.canManage(d) : true;
@@ -2879,6 +3077,8 @@ function render() {
   else if (route.name === 'rank') body = renderRank();
   else if (route.name === 'members') body = renderMembers();
   else if (route.name === 'import' || route.name === 'scores') body = renderImport(route.name);
+  else if (route.name === 'pk') body = renderPK();
+  else if (route.name === 'club') body = renderClub();
 
   var withBar = route.name === 'setup' || route.name === 'session';
   var navHtml = withBar ? '' : '<nav class="tabs">' + tabs.map(function (t) {
@@ -3130,6 +3330,65 @@ document.addEventListener('click', function (e) {
       break;
     }
     /* ---- members ---- */
+    case 'pkMode':
+      pkState.mode = el.getAttribute('data-v'); pkState.sel = []; break;
+    case 'pkPick': {
+      var pid = el.getAttribute('data-id');
+      var max = pkState.mode === 'doubles' ? 4 : 2;
+      var idx = pkState.sel.indexOf(pid);
+      if (idx >= 0) pkState.sel.splice(idx, 1);
+      else if (pkState.sel.length < max) pkState.sel.push(pid);
+      else toast('已经选满了，先取消一个');
+      break;
+    }
+    case 'pkReset':
+      pkState.sel = []; pkState.s1 = ''; pkState.s2 = ''; break;
+    case 'pkSave': {
+      var d = db();
+      var need = pkState.mode === 'doubles' ? 4 : 2;
+      if (pkState.sel.length !== need) { toast('要选 ' + need + ' 个人'); break; }
+      var s1v = Number((document.getElementById('pkS1') || {}).value || 0);
+      var s2v = Number((document.getElementById('pkS2') || {}).value || 0);
+      if (!s1v && !s2v) { toast('填一下比分'); break; }
+      var half = need / 2;
+      var t1 = pkState.sel.slice(0, half), t2 = pkState.sel.slice(half);
+      var map = store.memberMap(d);
+      var hc = H.compute('21', t1, t2, map);
+      var sess = {
+        id: store.uid('s'), title: '单局PK · ' + store.todayStr(), date: store.todayStr(),
+        mode: pkState.mode, points: '21', status: '已结束', courts: 1, vsMode: 'balanced',
+        players: pkState.sel.slice(), createdAt: Date.now(), endedAt: Date.now(),
+        matches: [{ id: store.uid('r'), t1: t1, t2: t2, h1: hc.a, h2: hc.b, s1: s1v, s2: s2v }]
+      };
+      d.sessions = d.sessions || []; d.sessions.unshift(sess);
+      store.save(d);
+      pkState.sel = []; pkState.s1 = ''; pkState.s2 = '';
+      toast('已记录，胜率已更新');
+      route = { name: 'rank', id: '' };
+      break;
+    }
+    case 'clubNew': {
+      dialog({ title: '新建 Club', input: true, placeholder: '例如 逻芯CLUB', okText: '创建', onOk: function (v) {
+        var c = store.createClub(v);
+        if (!c) { toast('名字不能为空'); return; }
+        render(); toast('已创建 ' + c.name);
+      } });
+      break;
+    }
+    case 'clubJoin': {
+      var cid = el.getAttribute('data-id');
+      var stt = store.joinClub(cid);
+      render();
+      toast(stt === 'approved' ? '已加入并生效' : '已申请，等 Club 管理员通过');
+      break;
+    }
+    case 'clubPass':
+    case 'clubDeny': {
+      var cid2 = el.getAttribute('data-club'), gid2 = el.getAttribute('data-id');
+      store.approveClub(cid2, gid2, act === 'clubPass');
+      render(); toast(act === 'clubPass' ? '已通过' : '已拒绝');
+      break;
+    }
     case 'showAdminCode': {
       var d0 = db();
       var c0 = store.adminCode(d0);
@@ -3683,6 +3942,20 @@ try { store.snapshot && store.snapshot(store.load()); } catch (e) {}
 })();
 
 render();
+
+/* 网站上的默认名单：seed.json（换浏览器第一眼就有同一批人） */
+(function () {
+  try {
+    fetch('seed.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.members || !j.members.length) return;
+      var d0 = store.load();
+      if (store.applySeed(d0, j.members)) {
+        toast('已载入默认名单 ' + j.members.length + ' 人');
+        render();
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
 
 // 环境不保存数据时，先把话说明白
 if (!storageOK) {
