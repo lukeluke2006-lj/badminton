@@ -1,0 +1,3552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07c160">
+<title>欢乐逻芯羽毛球轮转 · 羽毛球轮转记分</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f5f6f7; color: #1a1a1a; font-size: 15px;
+}
+.wrap { max-width: 640px; margin: 0 auto; padding: 12px 12px 88px; }
+.hero {
+  background: linear-gradient(135deg, #07c160, #0aa76f);
+  color: #fff; border-radius: 16px; padding: 20px; margin-bottom: 12px;
+}
+.hero-t { font-size: 22px; font-weight: 700; }
+.hero-s { opacity: .9; margin-top: 4px; font-size: 13px; }
+.stats3 { display: flex; margin-top: 18px; text-align: center; }
+.stats3 > div { flex: 1; }
+.stats3 b { font-size: 20px; display: block; }
+.stats3 span { font-size: 12px; opacity: .85; }
+.hero-btn {
+  margin-top: 18px; background: #fff; color: #07a854; border: 0; width: 100%;
+  padding: 12px; border-radius: 12px; font-size: 16px; font-weight: 600;
+}
+.card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.card-h b { font-size: 16px; }
+.pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #eef0f3; color: #666; }
+.pill.red { background: #feecec; color: #e05b5b; }
+.sub { color: #8a8f99; font-size: 13px; line-height: 1.5; }
+.empty { color: #a8adb5; font-size: 13px; padding: 16px 0; text-align: center; }
+.row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f2f3f5; }
+.row:last-child { border-bottom: 0; }
+.row.on .nm { color: #07a854; font-weight: 600; }
+.nm { font-size: 15px; }
+.nm em { font-style: normal; font-size: 11px; background: #07c160; color: #fff; padding: 2px 6px; border-radius: 6px; margin-left: 6px; }
+.grow { flex: 1; min-width: 0; }
+.lnk { color: #576b95; font-size: 13px; padding: 4px 8px; }
+.red { color: #e05b5b; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag {
+  display: inline-block; background: #e8f1ff; color: #2b6cb0; border-radius: 6px;
+  padding: 3px 8px; font-size: 13px; margin: 2px 4px 2px 0; white-space: nowrap;
+}
+.tag.fem { background: #ffe9f3; color: #c2255c; }
+.seg { display: flex; background: #f0f2f4; border-radius: 10px; padding: 3px; margin-top: 8px; }
+.seg-i { flex: 1; text-align: center; padding: 9px 4px; font-size: 14px; border-radius: 8px; color: #5a6068; }
+.seg-i.on { background: #fff; color: #07a854; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.field { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.chips-inline .chip {
+  display: inline-block; padding: 6px 14px; border-radius: 999px; background: #f0f2f4;
+  font-size: 13px; margin-left: 6px;
+}
+.chips-inline .chip.on { background: #e7f8ee; color: #07a854; font-weight: 600; }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper button {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid #dfe3e8;
+  background: #fff; font-size: 18px; line-height: 1;
+}
+.stepper b { min-width: 26px; text-align: center; font-size: 17px; }
+.quickadd { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+.inp {
+  flex: 1; min-width: 0; border: 1px solid #e3e6ea; border-radius: 10px; padding: 10px 12px;
+  font-size: 14px; outline: none; background: #fff;
+}
+.ta {
+  width: 100%; min-height: 160px; border: 1px solid #e3e6ea; border-radius: 12px;
+  padding: 12px; font-size: 14px; margin-top: 10px; outline: none; font-family: inherit;
+}
+.sex { border: 1px solid #e3e6ea; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #666; }
+.btn {
+  border: 0; border-radius: 10px; padding: 10px 16px; font-size: 14px; background: #eef0f3; color: #333;
+}
+.btn.primary { background: #07c160; color: #fff; font-weight: 600; }
+.btn.ghost { background: #f4f6f8; border: 1px solid #e3e6ea; }
+.btn.sm { padding: 8px 12px; font-size: 13px; }
+.btn.wide { width: 100%; padding: 13px; font-size: 16px; }
+.btns { display: flex; gap: 10px; margin-top: 12px; }
+.mini { border: 1px solid #e3e6ea; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; color: #07a854; }
+.mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.mitem {
+  border: 1px solid #e6e9ee; border-radius: 10px; padding: 8px 10px; position: relative;
+  background: #fafbfc;
+}
+.mitem.on { border-color: #07c160; background: #eafaf1; }
+.mname { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mname i { font-style: normal; font-size: 11px; color: #8a8f99; margin-left: 4px; }
+.mtag { font-size: 11px; color: #8a8f99; }
+.mtag.fem { color: #c2255c; }
+.mlist .mrow { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f2f3f5; }
+.match { border-bottom: 1px solid #f2f3f5; padding: 12px 0; }
+.match:last-child { border-bottom: 0; }
+.match.rec { background: #fbfdfc; }
+.mno { font-size: 12px; color: #a8adb5; text-align: center; margin-bottom: 6px; }
+.teams { display: flex; align-items: center; justify-content: space-between; }
+.team { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.team.right { align-items: flex-end; }
+.team.right .tag { margin: 2px 0 2px 4px; }
+.score { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; }
+.score span { font-size: 14px; color: #b0b5bd; font-weight: 400; }
+.rk { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+.rk th { text-align: left; font-weight: 500; color: #8a8f99; font-size: 12px; padding: 8px 4px; }
+.rk td { padding: 10px 4px; border-top: 1px solid #f2f3f5; }
+.rk tr.top td { font-weight: 600; color: #07a854; }
+.fem-i { font-style: normal; font-size: 10px; color: #c2255c; margin-left: 4px; }
+.pad { height: 8px; }
+.bottombar, .tabs {
+  position: fixed; left: 0; right: 0; background: rgba(255,255,255,.96);
+  border-top: 1px solid #eceff2; display: flex; z-index: 10;
+}
+.bottombar { bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px; max-width: 640px; margin: 0 auto; }
+.bottombar .btn { flex: 1; }
+.tabs { bottom: 0; }
+.tab { flex: 1; text-align: center; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); font-size: 14px; color: #8a8f99; }
+.tab.on { color: #07c160; font-weight: 600; }
+.mask { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 24px; }
+.dlg { background: #fff; border-radius: 14px; width: 100%; max-width: 380px; padding: 20px; }
+.dlg-t { font-size: 16px; font-weight: 600; }
+.dlg-s { font-size: 13px; color: #666; margin-top: 8px; white-space: pre-line; line-height: 1.6; }
+.dlg .inp, .dlg select.inp { width: 100%; margin-top: 12px; flex: none; }
+.dlg-b { display: flex; gap: 10px; margin-top: 18px; }
+.dlg-b .btn { flex: 1; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; background: rgba(0,0,0,.78);
+  color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 40; max-width: 80vw;
+}
+.hint { color: #a8adb5; font-size: 12px; margin-top: 8px; }
+
+.wrap-bar { padding-bottom: 76px; }
+.navline { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 10px; }
+.navline b { font-size: 15px; }
+
+.code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+  background: #f4f6f8; border: 1px solid #e6e9ee; border-radius: 8px;
+  padding: 8px 10px; word-break: break-all; margin: 8px 0 4px;
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+var D={},C={};
+function dir(p){var i=p.lastIndexOf("/");return i<0?"":p.slice(0,i);}
+function norm(p){var a=p.split("/");var o=[];a.forEach(function(x){if(!x||x===".")return;if(x===".."){o.pop();return;}o.push(x);});return o.join("/");}
+function req(from,p){var base=dir(from);var key=norm(base?base+"/"+p:p);if(!/\.js$/.test(key))key+=".js";if(!D[key])throw new Error("module not found: "+key);if(C[key])return C[key].exports;var m={exports:{}};C[key]=m;D[key](m,m.exports,function(x){return req(key,x);});return m.exports;}
+var require=function(p){return req("utils/store.js",p);};
+require._def=function(k,f){D[k]=f;};
+window.__req=function(f,p){return req(f,p);};
+window.__def=function(k,f){D[k]=f;};
+})();
+/* H5 版：把小程序 storage API 映射到 localStorage（键名与小程序保持一致，方便对照） */
+window.wx = {
+  getStorageSync: function (k) {
+    var v = localStorage.getItem(k);
+    if (v === null) v = localStorage.getItem('lxlx_' + k); // 兼容早期带前缀的版本
+    if (v === null) return '';
+    try { return JSON.parse(v); } catch (e) { return v; }
+  },
+  setStorageSync: function (k, v) {
+    localStorage.setItem(k, JSON.stringify(v));
+  },
+  removeStorageSync: function (k) {
+    localStorage.removeItem(k);
+    localStorage.removeItem('lxlx_' + k);
+  }
+};
+
+__def('config.js', function (module, exports, require) {
+module.exports={mode:'local',cloudEnvId:'',functionName:'lxlx',limits:{membersPerGroup:80,openJoin:false}};
+});
+__def('utils/store.js', function (module, exports, require) {
+/**
+ * 数据层：本地存储（wx.setStorageSync）
+ * 结构：
+ * db = {
+ *   group: { name },
+ *   members: [{ id, name, gender:'M'|'F', joinedAt }],
+ *   sessions: [{ id, title, date, mode:'doubles'|'singles', points:'15'|'21',
+ *                status:'进行中'|'已结束', courts, players:[id], 
+ *                matches:[{ id, t1:[id,id], t2:[id,id], h1, h2, s1, s2 }],
+ *                createdAt, endedAt }],
+ *   currentId,
+ *   seeded
+ * }
+ */
+
+var KEY = 'lxlx_rotation_v2'; // 单群时代的旧 key（会被迁移）
+var REG_KEY = 'lxlx_groups_v3'; // 群列表 + 当前群
+var KEY_PREFIX = 'lxlx_group_v3_'; // 每个群一份数据：KEY_PREFIX + 群 id
+var BAK_LAST = 'lxlx_autobak_last';
+var lastErr = null; // 最近一次存储写入错误（诊断用）；BAK_LAST 是清缓存后还能捞回来的备份
+
+var H = require('./handicap.js');
+var MATCH = require('./match.js');
+
+function uid(prefix) {
+  return (prefix || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function defaultDB(gid, name) {
+  return {
+    group: { id: gid || '', name: name || '欢乐逻芯羽毛球轮转群' },
+    members: [],
+    sessions: [],
+    currentId: '',
+    seeded: false
+  };
+}
+
+/* ---------------- 群列表（多群隔离） ---------------- */
+
+function readReg() {
+  var reg = null;
+  try { reg = wx.getStorageSync(REG_KEY); } catch (e) {}
+  if (reg && typeof reg === 'string') {
+    try { reg = JSON.parse(reg); } catch (e) { reg = null; }
+  }
+  if (!reg || !reg.list || !reg.list.length) return null;
+  return reg;
+}
+
+function writeReg(reg) {
+  try { wx.setStorageSync(REG_KEY, reg); } catch (e) { lastErr = e; }
+}
+
+/** 第一次运行：建默认群，并把老单群数据迁进来 */
+function bootReg() {
+  var reg = readReg();
+  if (reg) return reg;
+  var legacy = null;
+  try { legacy = wx.getStorageSync(KEY); } catch (e) {}
+  if (legacy && typeof legacy === 'string') { try { legacy = JSON.parse(legacy); } catch (e) { legacy = null; } }
+
+  var gid = uid('g');
+  var db = defaultDB(gid, (legacy && legacy.group && legacy.group.name) || '欢乐逻芯羽毛球轮转群');
+  if (legacy && legacy.members) {
+    db.members = legacy.members;
+    db.sessions = legacy.sessions || [];
+    db.currentId = legacy.currentId || '';
+    db.seeded = !!legacy.seeded;
+    db.group.cloudId = legacy.group && legacy.group.cloudId;
+  }
+  try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e) {}
+
+  reg = {
+    currentId: gid,
+    list: [{ id: gid, name: db.group.name, code: db.group.cloudId || '', updatedAt: Date.now(), seeded: !!db.seeded }]
+  };
+  writeReg(reg);
+  return reg;
+}
+
+function listGroups() {
+  var reg = bootReg();
+  return reg.list.map(function (g) {
+    return { id: g.id, name: g.name, code: g.code || '', current: g.id === reg.currentId };
+  });
+}
+
+function currentGroupId() {
+  return bootReg().currentId;
+}
+
+/** 切到另一个群（数据互不影响） */
+function useGroup(gid) {
+  var reg = bootReg();
+  if (!reg.list.some(function (g) { return g.id === gid; })) return load();
+  reg.currentId = gid;
+  writeReg(reg);
+  return load();
+}
+
+/** 新建一个空群（不会灌示例数据） */
+function newGroup(name) {
+  var reg = bootReg();
+  var gid = uid('g');
+  var db = defaultDB(gid, (name || '新活动群').trim());
+  db.seeded = true; // 空群不自动灌示例
+  try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e) {}
+  reg.list.push({ id: gid, name: db.group.name, code: '', updatedAt: Date.now(), seeded: true });
+  reg.currentId = gid;
+  writeReg(reg);
+  return db;
+}
+
+/** 按群码登记/查找群（同一个群码只登记一次），返回群 id */
+function ensureGroupByCode(code, name) {
+  var reg = bootReg();
+  var hit = reg.list.filter(function (g) { return g.code === code; })[0];
+  if (hit) return hit.id;
+  var gid = uid('g');
+  var db = defaultDB(gid, name || ('群 ' + code));
+  db.group.cloudId = code;
+  db.seeded = true;
+  try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e) {}
+  reg.list.push({ id: gid, name: db.group.name, code: code, updatedAt: Date.now(), seeded: true });
+  writeReg(reg);
+  return gid;
+}
+
+function removeGroup(gid) {
+  var reg = bootReg();
+  if (reg.list.length <= 1) return false;
+  reg.list = reg.list.filter(function (g) { return g.id !== gid; });
+  if (reg.currentId === gid) reg.currentId = reg.list[0].id;
+  writeReg(reg);
+  try { wx.removeStorageSync(KEY_PREFIX + gid); } catch (e) {}
+  return true;
+}
+
+function load() {
+  var reg = bootReg();
+  var gid = reg.currentId;
+  try {
+    var raw = wx.getStorageSync(KEY_PREFIX + gid);
+    if (raw && typeof raw === 'object' && raw.members) { raw.group = raw.group || {}; raw.group.id = gid; return raw; }
+    if (raw && typeof raw === 'string') {
+      var o = JSON.parse(raw);
+      if (o && o.members) { o.group = o.group || {}; o.group.id = gid; return o; }
+    }
+  } catch (e) {}
+  var entry = reg.list.filter(function (g) { return g.id === gid; })[0] || {};
+  return defaultDB(gid, entry.name);
+}
+
+/** 只写本机，不推云（云端刚同步下来的数据用它落盘，避免又推一次） */
+function bakKey(gid) {
+  return KEY_PREFIX + gid + '#bak';
+}
+
+/** 每次保存顺手留一份自动备份（只在本机，防止换地址/清缓存后全没了） */
+function writeBak(db, gid) {
+  if (!db || !db.members || !db.members.length) return;
+  try {
+    wx.setStorageSync(bakKey(gid), { at: Date.now(), data: db });
+    wx.setStorageSync(BAK_LAST, { at: Date.now(), gid: gid, data: db });
+  } catch (e) {}
+}
+
+/** 存储诊断：能不能写、当前键、占用多少 */
+function diag() {
+  var out = { ok: true, err: '', key: KEY_PREFIX + (currentGroupId ? currentGroupId() : ''), bytes: 0, keys: 0, snap: 0 };
+  try {
+    var probe = '__lxlx_probe__';
+    wx.setStorageSync(probe, { t: Date.now() });
+    if (!wx.getStorageSync(probe)) out.ok = false;
+    wx.removeStorageSync(probe);
+  } catch (e) { out.ok = false; out.err = (e && (e.message || e.errMsg)) || String(e); }
+  try {
+    var db = wx.getStorageSync(out.key);
+    if (db && typeof db === 'string') db = JSON.parse(db);
+    out.bytes = db ? JSON.stringify(db).length : 0;
+  } catch (e) {}
+  try {
+    out.snap = snapList().length;
+    var info = wx.getStorageInfoSync ? wx.getStorageInfoSync() : null;
+    if (info) { out.keys = (info.keys || []).length; out.limitKB = info.limitSize; out.sizeKB = info.currentSize; }
+  } catch (e) {}
+  if (lastErr) out.err = out.err || ((lastErr && (lastErr.message || lastErr.errMsg)) || String(lastErr));
+  return out;
+}
+
+/** 恢复时用"当前存在的群 id"，避免清缓存后凭空多出一个群 */
+function liveGroupId(prefer) {
+  var reg = readReg();
+  if (reg && reg.currentId) return reg.currentId;
+  return prefer || currentGroupId();
+}
+
+/** 自动备份摘要 */
+function bakInfo(gid) {
+  var g = gid || currentGroupId();
+  try {
+    var v = wx.getStorageSync(bakKey(g));
+    if (v && typeof v === 'string') v = JSON.parse(v);
+    if (!v || !v.data) { // 群 id 变了（清缓存/换地址）就退回"最近一次"备份
+      v = wx.getStorageSync(BAK_LAST);
+      if (v && typeof v === 'string') v = JSON.parse(v);
+    }
+    if (!v || !v.data) return null;
+    return {
+      at: v.at || 0,
+      gid: v.gid || g,
+      members: (v.data.members || []).length,
+      sessions: (v.data.sessions || []).length,
+      name: (v.data.group && v.data.group.name) || ''
+    };
+  } catch (e) { return null; }
+}
+
+/** 从自动备份恢复（覆盖本群） */
+function restoreBak(gid) {
+  var g = gid || currentGroupId();
+  try {
+    var v = wx.getStorageSync(bakKey(g));
+    if (v && typeof v === 'string') v = JSON.parse(v);
+    if (!v || !v.data) { // 群 id 变了（清缓存/换地址）就退回"最近一次"备份
+      v = wx.getStorageSync(BAK_LAST);
+      if (v && typeof v === 'string') v = JSON.parse(v);
+    }
+    if (!v || !v.data) return null;
+    var db = v.data;
+    db.group = db.group || {};
+    db.group.id = liveGroupId(g);
+    db.seeded = true;
+    saveLocal(db);
+    return db;
+  } catch (e) { return null; }
+}
+
+var SNAP = 'lxlx_snap_';  // 历史快照：每群保留最近若干份
+var SNAP_MAX = 3;
+var SNAP_GAP = 12 * 3600 * 1000; // 距上一份不足 12 小时就不重复存
+var SNAP_MAX_BYTES = 200000;      // 数据太大就不留整份快照，避免把存储撑爆
+
+function snapList(gid) {
+  var g = gid || currentGroupId();
+  try {
+    var v = wx.getStorageSync(SNAP + g);
+    if (v && typeof v === 'string') v = JSON.parse(v);
+    return Array.isArray(v) ? v : [];
+  } catch (e) { return []; }
+}
+
+/** 按需留快照（调用时机：每次保存、每次打开） */
+function snapshot(db, gid) {
+  var g = gid || (db.group && db.group.id) || currentGroupId();
+  if (!db || !db.members || !db.members.length) return;
+  try {
+    var size = 0;
+    try { size = JSON.stringify(db).length; } catch (e) { size = 0; }
+    if (size > SNAP_MAX_BYTES) return;
+    var list = snapList(g);
+    var last = list[list.length - 1];
+    if (last && Date.now() - last.at < SNAP_GAP) return;
+    list.push({
+      at: Date.now(),
+      members: db.members.length,
+      sessions: (db.sessions || []).length,
+      data: JSON.parse(JSON.stringify(db))
+    });
+    while (list.length > SNAP_MAX) list.shift();
+    wx.setStorageSync(SNAP + g, list);
+  } catch (e) {}
+}
+
+/** 从第 idx 份快照恢复（0 为最早） */
+function restoreSnap(idx, gid) {
+  var list = snapList(gid);
+  var it = list[idx];
+  if (!it || !it.data) return null;
+  var g = liveGroupId(gid);
+  var db = it.data;
+  db.group = db.group || {};
+  db.group.id = g;
+  db.seeded = true;
+  saveLocal(db);
+  return db;
+}
+
+function saveLocal(db) {
+  var reg = bootReg();
+  var gid = (db.group && db.group.id) || reg.currentId;
+  db.group = db.group || {};
+  db.group.id = gid;
+  try {
+    wx.setStorageSync(KEY_PREFIX + gid, db);
+  } catch (e0) {
+    // 常见原因：微信里存储配额被快照/备份占满 → 先清快照，再写一次主数据
+    try { wx.removeStorageSync(SNAP + gid); } catch (e1) {}
+    try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e2) { lastErr = e2; }
+  }
+  writeBak(db, gid);
+  snapshot(db, gid);
+  // 清掉"名存实亡"的群：清缓存后自动重建出来的空壳群（没成员也没场次）
+  reg.list = reg.list.filter(function (g) {
+    if (g.id === gid) return true;
+    var other = null;
+    try { other = wx.getStorageSync(KEY_PREFIX + g.id); } catch (e) { other = null; }
+    if (!other) return false;
+    if (typeof other === 'string') { try { other = JSON.parse(other); } catch (e) { other = null; } }
+    if (!other) return false;
+    var alive = (other.members || []).length || (other.sessions || []).length;
+    if (!alive) { try { wx.removeStorageSync(KEY_PREFIX + g.id); } catch (e) {} }
+    return !!alive;
+  });
+  var hit = null;
+  reg.list.forEach(function (g) { if (g.id === gid) hit = g; });
+  if (!hit) { hit = { id: gid }; reg.list.push(hit); }
+  // currentId 指向的群被清掉了 → 指向刚保存的这个群
+  if (!reg.list.some(function (g) { return g.id === reg.currentId; })) reg.currentId = gid;
+  hit.name = db.group.name;
+  hit.code = db.group.cloudId || '';
+  hit.updatedAt = Date.now();
+  writeReg(reg);
+}
+
+function save(db) {
+  var reg = bootReg();
+  var gid = (db.group && db.group.id) || reg.currentId;
+  db.group = db.group || {};
+  db.group.id = gid;
+  try {
+    wx.setStorageSync(KEY_PREFIX + gid, db);
+  } catch (e0) {
+    // 常见原因：微信里存储配额被快照/备份占满 → 先清快照，再写一次主数据
+    try { wx.removeStorageSync(SNAP + gid); } catch (e1) {}
+    try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e2) { lastErr = e2; }
+  }
+  writeBak(db, gid);
+  snapshot(db, gid);
+  // 同步群列表里的名字 / 群码 / 时间
+  // 清掉"名存实亡"的群：清缓存后自动重建出来的空壳群（没成员也没场次）
+  reg.list = reg.list.filter(function (g) {
+    if (g.id === gid) return true;
+    var other = null;
+    try { other = wx.getStorageSync(KEY_PREFIX + g.id); } catch (e) { other = null; }
+    if (!other) return false;
+    if (typeof other === 'string') { try { other = JSON.parse(other); } catch (e) { other = null; } }
+    if (!other) return false;
+    var alive = (other.members || []).length || (other.sessions || []).length;
+    if (!alive) { try { wx.removeStorageSync(KEY_PREFIX + g.id); } catch (e) {} }
+    return !!alive;
+  });
+  var hit = null;
+  reg.list.forEach(function (g) { if (g.id === gid) hit = g; });
+  if (!hit) { hit = { id: gid }; reg.list.push(hit); }
+  // currentId 指向的群被清掉了 → 指向刚保存的这个群
+  if (!reg.list.some(function (g) { return g.id === reg.currentId; })) reg.currentId = gid;
+  hit.name = db.group.name;
+  hit.code = db.group.cloudId || '';
+  hit.updatedAt = Date.now();
+  writeReg(reg);
+
+  // 保存后按当前版本把改动写出去：
+  //   friends → 整包快照；public → 只推"变过的场次/名单"（云函数鉴权）
+  try {
+    var sync = require('./sync.js');
+    if (sync && sync.enabled && sync.enabled()) sync.afterSave(db, saveLocal);
+  } catch (e) {}
+}
+
+function memberMap(db) {
+  var map = {};
+  db.members.forEach(function (m) { map[m.id] = m; });
+  return map;
+}
+
+function ensureSeed(db) {
+  if (db.seeded || db.members.length) return db;
+  db = seed(db);
+  save(db);
+  return db;
+}
+
+/* ---------------- 示例数据（第一次打开时自动载入，可一键清空） ---------------- */
+
+function seed(db) {
+  var names = [
+    ['董显海', 'M'], ['苏相程', 'M'], ['梁斯毅', 'M'], ['马主任', 'M'],
+    ['刘永峰', 'M'], ['罗浚恺', 'M'], ['谢卫平', 'M'], ['鲁茜', 'F']
+  ];
+  db.members = names.map(function (n, i) {
+    return { id: 'm' + (i + 1), name: n[0], gender: n[1], joinedAt: Date.now() };
+  });
+  db.group.name = '欢乐逻芯羽毛球轮转群';
+
+  var map = memberMap(db);
+
+  // 两场已结束的历史比赛
+  [['8人·6局', '2026-11-20', 6, 1], ['8人·4局', '2026-11-13', 4, 1]].forEach(function (cfg, si) {
+    var res = MATCH.generate({
+      mode: 'doubles',
+      courts: cfg[3],
+      matches: cfg[2],
+      players: db.members.slice()
+    });
+    var matches = [];
+    res.rounds.forEach(function (rd) {
+      rd.matches.forEach(function (m, mi) {
+        var hc = H.compute('15', m.t1, m.t2, map);
+        var seedN = hash(m.t1.join('') + m.t2.join('')); 
+        var t1win = seedN % 2 === 0;
+        matches.push({
+          id: 'sm' + si + '_' + matches.length,
+          t1: m.t1,
+          t2: m.t2,
+          h1: hc.a,
+          h2: hc.b,
+          s1: t1win ? 15 : 10 + hc.a,
+          s2: t1win ? 10 + hc.b : 15
+        });
+      });
+    });
+    db.sessions.push({
+      id: 'demo' + si,
+      title: cfg[0],
+      date: cfg[1],
+      mode: 'doubles',
+      points: '15',
+      status: '已结束',
+      courts: cfg[3],
+      players: db.members.map(function (m) { return m.id; }),
+      matches: matches,
+      createdAt: 1700000000000 + si * 86400000,
+      endedAt: 1700000000000 + si * 86400000 + 3600000
+    });
+  });
+
+  // 一场进行中的比赛（就是截图里的 14 局）
+  var rows = [
+    [['m7', 'm2'], ['m4', 'm3'], 0, 0],
+    [['m6', 'm5'], ['m8', 'm1'], 0, 3],
+    [['m2', 'm1'], ['m7', 'm8'], 0, 3],
+    [['m5', 'm3'], ['m6', 'm4'], 0, 0],
+    [['m7', 'm5'], ['m8', 'm3'], 0, 3],
+    [['m6', 'm2'], ['m4', 'm1'], 0, 0],
+    [['m6', 'm8'], ['m7', 'm4'], 3, 0],
+    [['m5', 'm1'], ['m2', 'm3'], 0, 0],
+    [['m7', 'm1'], ['m5', 'm4'], 0, 0],
+    [['m6', 'm3'], ['m2', 'm8'], 0, 3],
+    [['m2', 'm5'], ['m7', 'm6'], 0, 0],
+    [['m3', 'm1'], ['m4', 'm8'], 0, 3],
+    [['m2', 'm4'], ['m5', 'm8'], 0, 3],
+    [['m7', 'm5'], ['m6', 'm1'], 0, 0]
+  ];
+  db.sessions.push({
+    id: 'demo3',
+    title: '8人转2期',
+    date: '2026-11-27',
+    mode: 'doubles',
+    points: '15',
+    status: '进行中',
+    courts: 2,
+    players: db.members.map(function (m) { return m.id; }),
+    matches: rows.map(function (r, i) {
+      return {
+        id: 'dm' + i,
+        t1: r[0],
+        t2: r[1],
+        h1: r[2],
+        h2: r[3],
+        s1: r[2],
+        s2: r[3]
+      };
+    }),
+    createdAt: 1790000000000,
+    endedAt: 0
+  });
+
+  db.currentId = 'demo3';
+  db.seeded = true;
+  return db;
+}
+
+function hash(str) {
+  var h = 0;
+  for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 100000;
+  return h;
+}
+
+/* ---------------- 成员 ---------------- */
+
+function addMembers(db, list) {
+  var existing = {};
+  db.members.forEach(function (m) { existing[m.name] = m; });
+  var added = [];
+  (list || []).forEach(function (item) {
+    var name = (item.name || '').trim();
+    if (!name) return;
+    if (existing[name]) {
+      if (!existing[name].gender && item.gender) existing[name].gender = item.gender;
+      return;
+    }
+    var m = {
+      id: uid('m'),
+      name: name,
+      gender: item.gender === 'F' ? 'F' : 'M',
+      joinedAt: Date.now()
+    };
+    db.members.push(m);
+    existing[name] = m;
+    added.push(m);
+  });
+  save(db);
+  return added;
+}
+
+function removeMember(db, id) {
+  db.members = db.members.filter(function (m) { return m.id !== id; });
+  save(db);
+}
+
+function toggleGender(db, id) {
+  db.members.forEach(function (m) {
+    if (m.id === id) m.gender = m.gender === 'F' ? 'M' : 'F';
+  });
+  save(db);
+}
+
+function renameMember(db, id, name) {
+  db.members.forEach(function (m) {
+    if (m.id === id && name) m.name = name;
+  });
+  save(db);
+}
+
+/* ---------------- 比赛 ---------------- */
+
+/**
+ * @param opt { title, date, mode, points, courts, players:[id], matches:[{t1,t2}] }
+ */
+function createSession(db, opt) {
+  var map = memberMap(db);
+  var matches = (opt.matches || []).map(function (m, i) {
+    var hc = H.compute(opt.points, m.t1, m.t2, map);
+    // 导入历史成绩时带着比分进来（s1/s2 有值就用它，否则从起分开始）
+    var hasScore = (m.s1 !== undefined && m.s2 !== undefined);
+    return {
+      id: m.id || uid('r'),
+      t1: m.t1,
+      t2: m.t2,
+      h1: hc.a,
+      h2: hc.b,
+      s1: hasScore ? Number(m.s1) : hc.a,
+      s2: hasScore ? Number(m.s2) : hc.b
+    };
+  });
+  var s = {
+    id: uid('s'),
+    title: opt.title || '新建轮转',
+    date: opt.date || todayStr(),
+    mode: opt.mode || 'doubles',
+    points: opt.points || '15',
+    status: '进行中',
+    courts: opt.courts || 1,
+    vsMode: opt.vsMode || 'balanced',
+    players: opt.players || [],
+    matches: matches,
+    createdAt: Date.now(),
+    endedAt: 0
+  };
+  db.sessions.unshift(s);
+  db.currentId = s.id;
+  save(db);
+  return s;
+}
+
+function getSession(db, id) {
+  var found = null;
+  db.sessions.forEach(function (s) { if (s.id === id) found = s; });
+  return found;
+}
+
+function finishSession(db, id) {
+  var s = getSession(db, id);
+  if (!s) return;
+  s.status = '已结束';
+  s.endedAt = Date.now();
+  save(db);
+}
+
+function reopenSession(db, id) {
+  var s = getSession(db, id);
+  if (!s) return;
+  s.status = '进行中';
+  s.endedAt = 0;
+  save(db);
+}
+
+function deleteSession(db, id) {
+  db.sessions = db.sessions.filter(function (s) { return s.id !== id; });
+  // 云端也删（public 版由 sync 比对已推送指纹后调用云函数删文档）
+  if (db.currentId === id) db.currentId = db.sessions.length ? db.sessions[0].id : '';
+  save(db);
+}
+
+/* ---------------- 其他 ---------------- */
+
+function todayStr(d) {
+  var dt = d ? new Date(d) : new Date();
+  var y = dt.getFullYear();
+  var m = ('0' + (dt.getMonth() + 1)).slice(-2);
+  var day = ('0' + dt.getDate()).slice(-2);
+  return y + '-' + m + '-' + day;
+}
+
+/** 清空到「全新、无成员」状态（不会被启动时的示例数据覆盖） */
+function resetAll() {
+  var db = defaultDB(currentGroupId());
+  db.seeded = true;
+  save(db);
+  return db;
+}
+
+/** 重置为示例数据 */
+function resetDemo() {
+  var db = defaultDB(currentGroupId());
+  db = seed(db);
+  save(db);
+  return db;
+}
+
+module.exports = {
+  KEY: KEY,
+  REG_KEY: REG_KEY,
+  BAK_LAST: BAK_LAST,
+  snapList: snapList,
+  diag: diag,
+  snapshot: snapshot,
+  restoreSnap: restoreSnap,
+  KEY_PREFIX: KEY_PREFIX,
+  listGroups: listGroups,
+  currentGroupId: currentGroupId,
+  useGroup: useGroup,
+  newGroup: newGroup,
+  ensureGroupByCode: ensureGroupByCode,
+  removeGroup: removeGroup,
+  load: load,
+  save: save,
+  saveLocal: saveLocal,
+  bakInfo: bakInfo,
+  restoreBak: restoreBak,
+  ensureSeed: ensureSeed,
+  seed: seed,
+  memberMap: memberMap,
+  addMembers: addMembers,
+  removeMember: removeMember,
+  toggleGender: toggleGender,
+  renameMember: renameMember,
+  createSession: createSession,
+  getSession: getSession,
+  finishSession: finishSession,
+  reopenSession: reopenSession,
+  deleteSession: deleteSession,
+  todayStr: todayStr,
+  resetAll: resetAll,
+  resetDemo: resetDemo,
+  uid: uid
+};
+
+});
+__def('utils/match.js', function (module, exports, require) {
+/**
+ * 排阵引擎（双打 / 单打）
+ * 目标优先级：
+ * 1. 上场次数均衡（每轮优先挑上场少的）
+ * 2. 搭档尽量不重复，尽量让每个人都能和所有队友各配一次
+ * 3. 对手尽量不重复
+ * 4. 两队「胜率累加值」尽量接近
+ * 5. 同一个四人组尽量不重复
+ */
+
+var PRIOR_K = 4; // 胜率平滑：0 场时正好 50%
+
+var W_PARTNER = 60; // 搭档重复（第一优先级：每个人尽量只和同一人搭档一次）
+var W_NEW_PARTNER = 22; // 首次搭档的奖励，鼓励把没配过的组合用起来
+var W_QUAD = 30; // 四人组重复
+var W_OPP = 18; // 对手重复
+var W_DIFF = 26; // 两队强度差（均衡模式）
+var W_CLUSTER = 24; // 把强人聚成「强局」、弱人聚成「弱局」的偏好（仅档位模式）
+var W_SEL_LEVEL = 40; // 选谁上场时的档位偏好（不能压过上场公平）
+
+function strength(m) {
+  if (!m) return 0.5;
+  var g = m.games || 0,
+    w = m.wins || 0;
+  return (w + PRIOR_K * 0.5) / (g + PRIOR_K);
+}
+
+function pairKey(a, b) {
+  return a < b ? a + '|' + b : b + '|' + a;
+}
+
+function quadKey(ids) {
+  return ids.slice().sort().join('|');
+}
+
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i];
+    arr[i] = arr[j];
+    arr[j] = t;
+  }
+  return arr;
+}
+
+/* ---------- 候选搭档方案 ---------- */
+
+function teamSchemes(sortedIds) {
+  var n = sortedIds.length;
+  var res = [];
+  var i, half;
+
+  var A = [];
+  for (i = 0; i < n / 2; i++) A.push([sortedIds[i], sortedIds[n - 1 - i]]);
+  res.push(A);
+
+  var B = [];
+  for (i = 0; i < n; i += 2) B.push([sortedIds[i], sortedIds[i + 1]]);
+  res.push(B);
+
+  var C = [];
+  half = n / 2;
+  for (i = 0; i < half; i++) C.push([sortedIds[i], sortedIds[i + half]]);
+  res.push(C);
+
+  return res;
+}
+
+/* ---------- 全部搭档组合（人数少时穷举，避免局部最优） ---------- */
+
+function allTeamSchemes(ids) {
+  var res = [];
+  function walk(rest, acc) {
+    if (!rest.length) {
+      res.push(acc.map(function (t) { return t.slice(); }));
+      return;
+    }
+    var first = rest[0];
+    for (var i = 1; i < rest.length; i++) {
+      var team = [first, rest[i]];
+      var next = rest.slice(1, i).concat(rest.slice(i + 1));
+      acc.push(team);
+      walk(next, acc);
+      acc.pop();
+    }
+  }
+  walk(ids.slice(), []);
+  return res;
+}
+
+/* ---------- 一局内部的对手配对 ---------- */
+
+function bestPairing(teams, st, vsMode) {
+  var n = teams.length;
+  var sums = teams.map(function (t) {
+    var s = 0;
+    for (var i = 0; i < t.length; i++) s += strength(st.players[t[i]]);
+    return s;
+  });
+  var used = [];
+  var best = null;
+
+  function teamRepeatCost(idx) {
+    var t = teams[idx];
+    if (t.length !== 2) return 0;
+    var c = st.partner[pairKey(t[0], t[1])] || 0;
+    return c === 0 ? -W_NEW_PARTNER : W_PARTNER * (c - 1) + W_PARTNER - W_NEW_PARTNER;
+  }
+
+  function matchCost(a, b) {
+    var c = Math.abs(sums[a] - sums[b]) * W_DIFF;
+    var ids = teams[a].concat(teams[b]);
+    if (ids.length === 4) c += W_QUAD * (st.quad[quadKey(ids)] || 0);
+    var opp = 0;
+    teams[a].forEach(function (x) {
+      teams[b].forEach(function (y) {
+        opp += st.opp[pairKey(x, y)] || 0;
+      });
+    });
+    return c + W_OPP * opp;
+  }
+
+  function walk(start, acc, pairs, repCost) {
+    if (start >= n) {
+      var extra = 0;
+      if (vsMode !== 'balanced' && pairs.length > 1) {
+        // 多片场地时，把强度差拉大：强人一局、弱人一局（先强后弱 / 先弱后强由排序决定）
+        var tots = pairs.map(function (pr) { return sums[pr[0]] + sums[pr[1]]; });
+        extra = -W_CLUSTER * (Math.max.apply(null, tots) - Math.min.apply(null, tots));
+      }
+      if (!best || acc + repCost + extra < best.cost) {
+        best = { cost: acc + repCost + extra, pairs: pairs.slice() };
+      }
+      return;
+    }
+    if (used[start]) return walk(start + 1, acc, pairs, repCost);
+    used[start] = 1;
+    for (var j = start + 1; j < n; j++) {
+      if (used[j]) continue;
+      used[j] = 1;
+      pairs.push([start, j]);
+      walk(start + 1, acc + matchCost(start, j), pairs, repCost + teamRepeatCost(start) + teamRepeatCost(j));
+      pairs.pop();
+      used[j] = 0;
+    }
+    used[start] = 0;
+  }
+
+  walk(0, 0, [], 0);
+  return best || { cost: 0, pairs: [] };
+}
+
+/* ---------- 评估一轮（给定上场名单） ---------- */
+
+function evalRound(poolIds, st, mode, vsMode) {
+  var sorted = poolIds.slice().sort(function (a, b) {
+    return strength(st.players[b]) - strength(st.players[a]);
+  });
+  var schemes;
+  if (mode !== 'doubles') {
+    schemes = [sorted.map(function (id) { return [id]; })];
+  } else if (sorted.length <= 8) {
+    schemes = allTeamSchemes(sorted); // 4~8 人时穷举全部搭档组合
+  } else {
+    schemes = teamSchemes(sorted);
+  }
+  var best = null;
+
+  schemes.forEach(function (teams) {
+    var bad = false;
+    teams.forEach(function (t) {
+      if (t[0] === t[1]) bad = true;
+    });
+    if (bad) return;
+    var bp = bestPairing(teams, st, vsMode);
+    if (!best || bp.cost < best.cost) best = { cost: bp.cost, teams: teams, pairs: bp.pairs };
+  });
+
+  return best;
+}
+
+/* ---------- 主流程 ---------- */
+
+function generate(opts) {
+  var mode = opts.mode === 'singles' ? 'singles' : 'doubles';
+  var vsMode = opts.vsMode === 'high' || opts.vsMode === 'low' ? opts.vsMode : 'balanced';
+  var matchCount = Math.max(1, opts.matches || 1); // 总局数
+  var perMatch = mode === 'doubles' ? 4 : 2;
+  var players = (opts.players || []).slice();
+  var n = players.length;
+  if (n < perMatch) return { rounds: [], report: null, error: '人数不足，双打至少 4 人，单打至少 2 人' };
+
+  var maxCourts = Math.floor(n / perMatch);
+  var courts = Math.max(1, Math.min(opts.courts || 1, maxCourts));
+
+  var pool = {};
+  var app = {};
+  var last = {};
+  var partner = {};
+  var opp = {};
+  var quad = {};
+  players.forEach(function (p) {
+    pool[p.id] = p;
+    app[p.id] = 0;
+    last[p.id] = -1;
+  });
+
+  var st = { players: pool, partner: partner, opp: opp, quad: quad };
+  var out = [];
+  var diffs = [];
+  var produced = 0;
+
+  var roundsNeeded = Math.ceil(matchCount / courts);
+
+  for (var r = 0; r < roundsNeeded; r++) {
+    var thisMatches = Math.min(courts, matchCount - produced);
+    if (thisMatches <= 0) break;
+    var slot = perMatch * thisMatches;
+
+    // 上场公平 + 搭档多样性：
+    // 上场最少的那批人优先上；但如果因此总在同样几个人之间转（搭档重复），
+    // 允许临时换掉 1 个「该上的人」，让没上场的人补进来，代价是加权罚分。
+    var minApp = Math.min.apply(null, players.map(function (p) { return app[p.id]; }));
+    var low = players.filter(function (p) { return app[p.id] === minApp && last[p.id] !== r - 1; });
+    var lowAll = players.filter(function (p) { return app[p.id] === minApp; });
+    var mid = players.filter(function (p) { return app[p.id] === minApp + 1; });
+
+    var bestRound = null;
+
+    function tryPool(list, fairPenalty) {
+      if (list.length !== slot) return;
+      var ids = list.map(function (p) { return p.id; });
+      var ev = evalRound(ids, st, mode, vsMode);
+      if (!ev) return;
+      var cost = ev.cost + fairPenalty;
+      if (vsMode !== 'balanced') {
+        var avg = 0;
+        ids.forEach(function (id) { avg += strength(pool[id]); });
+        avg = avg / ids.length;
+        cost += vsMode === 'high' ? W_SEL_LEVEL * (1 - avg) : W_SEL_LEVEL * avg;
+      }
+      if (!bestRound || cost < bestRound.cost) {
+        bestRound = { cost: cost, teams: ev.teams, pairs: ev.pairs };
+      }
+    }
+
+    var attempts = 48;
+    for (var a = 0; a < attempts; a++) {
+      if (lowAll.length >= slot) {
+        // 够人：就在这批人里随机挑（同批次变化，避免锁死同一组）
+        tryPool(shuffle(lowAll.slice()).slice(0, slot), 0);
+        continue;
+      }
+      var base = lowAll.slice();
+      var need = slot - base.length;
+      // 变化 0：欠场次的人都上，再从低一班里补
+      tryPool(base.concat(shuffle(mid.slice()).slice(0, need)), 0);
+      // 变化 1：换掉 1 个欠场次的人（罚 10），换取搭档新鲜度
+      if (base.length >= 1) {
+        var b2 = shuffle(base.slice()).slice(1);
+        tryPool(b2.concat(shuffle(mid.slice()).slice(0, need + 1)), 10);
+      }
+    }
+    if (!bestRound) break;
+
+    var teamsBest = bestRound.teams;
+    var roundDiff = 0;
+    var ms = bestRound.pairs.map(function (p) {
+      var A = teamsBest[p[0]];
+      var B = teamsBest[p[1]];
+      var sA = A.reduce(function (s, id) { return s + strength(pool[id]); }, 0);
+      var sB = B.reduce(function (s, id) { return s + strength(pool[id]); }, 0);
+      roundDiff += Math.abs(sA - sB);
+      return { t1: A.slice(), t2: B.slice(), s1: 0, s2: 0 };
+    });
+
+    // 更新状态
+    produced += ms.length;
+    teamsBest.forEach(function (team) {
+      if (team.length === 2) partner[pairKey(team[0], team[1])] = (partner[pairKey(team[0], team[1])] || 0) + 1;
+      team.forEach(function (id) {
+        app[id] += 1;
+        last[id] = r;
+      });
+    });
+    ms.forEach(function (m) {
+      var ids = m.t1.concat(m.t2);
+      if (ids.length === 4) quad[quadKey(ids)] = (quad[quadKey(ids)] || 0) + 1;
+      m.t1.forEach(function (x) {
+        m.t2.forEach(function (y) { opp[pairKey(x, y)] = (opp[pairKey(x, y)] || 0) + 1; });
+      });
+    });
+
+    if (vsMode !== 'balanced' && ms.length > 1) {
+      // 先强后弱 / 先弱后强：强局排在前面时「第 1 局就是硬仗」
+      var lvl = {};
+      ms.forEach(function (m, i) {
+        var ids = m.t1.concat(m.t2);
+        lvl[i] = ids.reduce(function (x, id) { return x + strength(pool[id]); }, 0) / ids.length;
+      });
+      ms = ms.map(function (m, i) { return { m: m, i: i }; })
+        .sort(function (p, q) { return vsMode === 'high' ? lvl[q.i] - lvl[p.i] : lvl[p.i] - lvl[q.i]; })
+        .map(function (x) { return x.m; });
+    }
+
+    diffs.push(roundDiff / Math.max(1, ms.length));
+    out.push({ id: 'rd' + (r + 1), index: r + 1, matches: ms });
+  }
+
+  var report = {
+    mode: mode,
+    vsMode: vsMode,
+    matches: produced,
+    rounds: out.length,
+    appearances: players.map(function (p) { return { id: p.id, name: p.name, count: app[p.id] }; }),
+    maxApp: Math.max.apply(null, players.map(function (p) { return app[p.id]; })),
+    minApp: Math.min.apply(null, players.map(function (p) { return app[p.id]; })),
+    avgStrengthDiff: diffs.length ? diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length : 0,
+    partnerRepeat: countRepeat(partner),
+    opponentRepeat: countRepeat(opp),
+    quadRepeat: countRepeat(quad),
+    partnerCoverage: coverage(partner, players.length, 2),
+    avgMatchStrength: levelAvg(out, pool)
+  };
+  return { rounds: out, report: report };
+}
+
+function levelAvg(out, pool) {
+  var sum = 0,
+    cnt = 0;
+  out.forEach(function (rd) {
+    rd.matches.forEach(function (m) {
+      var ids = m.t1.concat(m.t2);
+      ids.forEach(function (id) { sum += strength(pool[id]); });
+      cnt += ids.length;
+    });
+  });
+  return cnt ? sum / cnt : 0;
+}
+
+function countRepeat(map) {
+  var c = 0;
+  for (var k in map) if (map[k] > 1) c += map[k] - 1;
+  return c;
+}
+
+function coverage(map, n, size) {
+  var possible = 1;
+  for (var i = 0; i < size; i++) possible = possible * (n - i) / (i + 1);
+  possible = Math.round(possible);
+  var used = 0;
+  for (var k in map) used++;
+  return { used: used, possible: possible, pct: possible ? Math.min(100, Math.round((used / possible) * 100)) : 0 };
+}
+
+module.exports = { generate: generate, strength: strength };
+
+});
+__def('utils/stats.js', function (module, exports, require) {
+/**
+ * 战绩统计：只算「已结束」的比赛，未记录 / 平局 / 只带起分的局不计
+ * 胜率 = 平滑胜率（0 场正好 50%），避免 1 胜 0 负显示 100%
+ */
+
+var PRIOR = 4; // 等效 4 场 50% 的先验
+
+var H = require('./handicap.js');
+
+function pct(wins, games) {
+  if (!games) return 0.5;
+  return (wins + PRIOR * 0.5) / (games + PRIOR);
+}
+
+function isRecorded(round) {
+  var s1 = Number(round.s1 || 0);
+  var s2 = Number(round.s2 || 0);
+  if (s1 === s2) return false;
+  var h1 = Number(round.h1 || 0);
+  var h2 = Number(round.h2 || 0);
+  if (s1 === h1 && s2 === h2) return false; // 没动过的局
+  return true;
+}
+
+function winnerOf(round) {
+  var s1 = Number(round.s1 || 0);
+  var s2 = Number(round.s2 || 0);
+  return s1 > s2 ? 1 : 2;
+}
+
+/**
+ * @param sessions 比赛数组
+ * @param members  成员数组
+ * @return { byId, rank, totalMatches, finishedSessions }
+ */
+function compute(sessions, members) {
+  var byId = {};
+  members.forEach(function (m) {
+    byId[m.id] = {
+      id: m.id,
+      name: m.name,
+      gender: m.gender || '',
+      games: 0,
+      wins: 0,
+      losses: 0,
+      pct: 0.5,
+      streak: 0, // 正数连胜，负数连败
+      recent: []
+    };
+  });
+
+  var finished = (sessions || [])
+    .filter(function (s) { return s.status === '已结束'; })
+    .slice()
+    .sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+
+  var total = 0;
+
+  finished.forEach(function (s) {
+    (s.matches || s.rounds || []).forEach(function (r) {
+      if (!r || !r.t1 || !r.t2) return;
+      if (r.t1.length === 1 && r.t2.length === 1) {
+        // 单打
+      } else if (r.t1.length !== 2 || r.t2.length !== 2) {
+        return;
+      }
+      if (!isRecorded(r)) return;
+      var w = winnerOf(r);
+      var winIds = w === 1 ? r.t1 : r.t2;
+      var loseIds = w === 1 ? r.t2 : r.t1;
+      var score = (r.s1 || 0) + ':' + (r.s2 || 0);
+      total += 1;
+      winIds.concat(loseIds).forEach(function (id) {
+        if (!byId[id]) return;
+        var m = byId[id];
+        var isWin = winIds.indexOf(id) >= 0;
+        m.games += 1;
+        if (isWin) {
+          m.wins += 1;
+          m.streak = m.streak > 0 ? m.streak + 1 : 1;
+        } else {
+          m.losses += 1;
+          m.streak = m.streak < 0 ? m.streak - 1 : -1;
+        }
+        m.recent.push({
+          date: s.date || '',
+          title: s.title || '',
+          win: isWin,
+          score: score,
+          mode: r.t1.length === 1 ? '单打' : '双打'
+        });
+        if (m.recent.length > 8) m.recent.shift();
+      });
+    });
+  });
+
+  var rank = members.map(function (m) {
+    var st = byId[m.id];
+    st.pct = pct(st.wins, st.games);
+    st.pctText = Math.round(st.pct * 100) + '%';
+    return st;
+  }).sort(function (a, b) {
+    if (b.pct !== a.pct) return b.pct - a.pct;
+    if (b.games !== a.games) return b.games - a.games;
+    return b.wins - a.wins;
+  });
+
+  rank.forEach(function (m, i) { m.no = i + 1; });
+
+  return { byId: byId, rank: rank, totalMatches: total, finishedSessions: finished.length };
+}
+
+/** 单场预测：两队胜率累加（给计分页 / 排阵报告用） */
+function teamStrength(ids, memberMap) {
+  var s = 0;
+  ids.forEach(function (id) {
+    var m = memberMap[id];
+    s += m ? pct(m.wins || 0, m.games || 0) : 0.5;
+  });
+  return s;
+}
+
+module.exports = { compute: compute, isRecorded: isRecorded, winnerOf: winnerOf, pct: pct, teamStrength: teamStrength };
+
+});
+__def('utils/handicap.js', function (module, exports, require) {
+/**
+ * 让分规则（沿用群里的习惯）
+ * 15 分制：男双 vs 混双 让 3；男双 vs 女双 让 5；混双 vs 女双 让 4；同类不让
+ * 21 分制：对应 5 / 8 / 6
+ */
+
+var TABLE = {
+  '15': { MM_MF: 3, MM_FF: 5, MF_FF: 4 },
+  '21': { MM_MF: 5, MM_FF: 8, MF_FF: 6 }
+};
+
+var LEVEL_VALUE = { MM: 3, MF: 2, FF: 1 };
+
+/** 两人队伍的构成：MM 男双 / MF 混双 / FF 女双 */
+function teamLevel(ids, memberMap) {
+  var f = 0;
+  ids.forEach(function (id) {
+    var m = memberMap[id];
+    if (m && m.gender === 'F') f += 1;
+  });
+  if (ids.length === 1) return 'S';
+  if (f === 0) return 'MM';
+  if (f === ids.length) return 'FF';
+  return 'MF';
+}
+
+function levelLabel(level) {
+  if (level === 'MM') return '男双';
+  if (level === 'MF') return '混双';
+  if (level === 'FF') return '女双';
+  return '单打';
+}
+
+/**
+ * 返回 { a, b, text }：a / b 是两队的起分（让分给了弱队）
+ */
+function compute(mode, idsA, idsB, memberMap) {
+  if (!idsA || !idsB || idsA.length === 1) {
+    return { a: 0, b: 0, text: '单打不让分' };
+  }
+  var la = teamLevel(idsA, memberMap);
+  var lb = teamLevel(idsB, memberMap);
+  var va = LEVEL_VALUE[la];
+  var vb = LEVEL_VALUE[lb];
+  var key = va >= vb ? la + '_' + lb : lb + '_' + la;
+  var pts = (TABLE[mode] || TABLE['15'])[key] || 0;
+  var a = 0;
+  var b = 0;
+  if (pts > 0) {
+    if (va > vb) b = pts;
+    else if (vb > va) a = pts;
+  }
+  var text;
+  if (!pts) {
+    text = levelLabel(la) + ' vs ' + levelLabel(lb) + '（同类，不让分）';
+  } else {
+    text = levelLabel(la) + ' vs ' + levelLabel(lb) + '（' + levelLabel(va > vb ? lb : la) + '起分 ' + pts + '）';
+  }
+  return { a: a, b: b, text: text };
+}
+
+module.exports = { compute: compute, teamLevel: teamLevel, levelLabel: levelLabel, TABLE: TABLE };
+
+});
+__def('utils/parse.js', function (module, exports, require) {
+/**
+ * 文本解析：微信群接龙 / 成员名单 / 名单口令
+ */
+
+var HEADER_WORDS = /(接龙|报名|活动|时间|日期|地点|场地|费用|收费|人均|人数|名额|截止|群公告|小程序|点击|链接|http|www\.|元\/|AA|aa|本周|下周|周[一二三四五六日天]|\d{1,2}月\d{1,2}|羽毛球|打球|场地费|车位|停车)/;
+
+var EMOJI = /[\uD800-\uDFFF\u2600-\u27BF\uFE00-\uFE0F\u2B00-\u2BFF\u2190-\u21FF]/g;
+
+function normalize(text) {
+  if (!text) return '';
+  return text
+    .replace(/\r/g, '')
+    .replace(EMOJI, ' ')
+    .replace(/\u3000/g, ' ')
+    .replace(/[\u200b-\u200f\u202a-\u202e]/g, '');
+}
+
+function cleanName(raw) {
+  var s = (raw || '').trim();
+  s = s.replace(/^@+/, '');
+  s = s.replace(/^[\s\-—·:：]+/, '');
+  s = s.replace(/[\s\-—·:：。，,;；、]+$/, '');
+  s = s.replace(/^["'“”‘’()（）\[\]【】]+/, '');
+  s = s.replace(/["'“”‘’()（）\[\]【】]+$/, '');
+  s = s.replace(/\s+/g, ' ');
+  return s;
+}
+
+/**
+ * 从一条接龙内容里提取：姓名 / 性别 / 带人数量
+ */
+function parseItem(text, index) {
+  var s = normalize(text).trim();
+  if (!s) return null;
+
+  // 去掉序号：1. / 1、/ 1) / 1） / (1) / 1．
+  s = s.replace(/^[\s#＃]*[\(（\[【]?\s*\d{1,3}\s*[\)）\]】]?\s*[.、．,，:：\)]?\s*/, '');
+  if (!s) return null;
+
+  // 带人：张三+1 / 张三 +1
+  var extra = 0;
+  var mExtra = s.match(/\+\s*(\d)/);
+  if (mExtra) {
+    extra = parseInt(mExtra[1], 10) || 0;
+    s = s.replace(mExtra[0], ' ');
+  }
+
+  // 性别
+  var gender = '';
+  var mG = s.match(/[\(（\[【]?\s*(男|女|男生|女生|GG|MM|gg|mm)\s*[\)）\]】]?/);
+  if (mG) {
+    gender = /女|GG|gg/.test(mG[1]) ? 'F' : 'M';
+    s = s.replace(mG[0], ' ');
+  }
+
+  // 水平（4.0 / 5级 / 中级）
+  s = s.replace(/\b\d(\.\d)?\s*(级|段|水平)?\b/g, ' ');
+  s = s.replace(/[\(（\[【]\s*[\)）\]】]/g, ' ');
+
+  // 手机号 / 备注去掉
+  var mPhone = s.match(/1\d{10}/);
+  if (mPhone) s = s.replace(mPhone[0], ' ');
+
+  var name = cleanName(s);
+  // 姓名里不要留空格和多余字符
+  name = name.replace(/\s+/g, '');
+  if (!name) return null;
+  if (name.length > 12) name = name.slice(0, 12);
+  if (!/[\u4e00-\u9fa5A-Za-z]/.test(name)) return null;
+
+  return { name: name, gender: gender, extra: extra, index: index };
+}
+
+function isHeaderLine(line) {
+  var s = normalize(line).trim();
+  if (!s) return true;
+  if (/^[#＃]?接龙/.test(s)) return true;
+  if (/[\(（]?\s*\d{1,3}\s*[\)）]?\s*$/.test(s) && HEADER_WORDS.test(s)) return true;
+  if (HEADER_WORDS.test(s) && !/^\s*\d+\s*[.、)．]/.test(s)) return true;
+  return false;
+}
+
+/**
+ * 微信「群接龙」文本 → 成员数组
+ * 支持：
+ * 1. 张三 男
+ * 2、李四
+ * 3)王五 女 4.0
+ * 4. 赵六+1
+ * 也支持一条里用空格分隔多个序号
+ */
+function parseSolitaire(text) {
+  var out = [];
+  var seen = {};
+
+  function add(item) {
+    if (!item) return;
+    var key = item.name;
+    if (seen[key]) {
+      if (!seen[key].gender && item.gender) seen[key].gender = item.gender;
+      if (item.extra > seen[key].extra) seen[key].extra = item.extra;
+      return;
+    }
+    seen[key] = item;
+    out.push(item);
+  }
+
+  var rawLines = normalize(text).split('\n');
+  var buf = '';
+
+  rawLines.forEach(function (line) {
+    var s = line.trim();
+    if (!s) return;
+    // 一条里塞了多个序号的情况：先按「序号.」切开
+    var parts = s.split(/(?=(?:^|\s)[#＃]?\d{1,3}\s*[.、)．])/);
+    if (parts.length > 1) {
+      parts.forEach(function (p, i) {
+        var t = p.trim();
+        if (!t) return;
+        if (i === 0 && isHeaderLine(t)) return;
+        add(parseItem(t, out.length));
+      });
+      return;
+    }
+    if (isHeaderLine(s)) return;
+    // 上一行像「1.」，下一行才是名字
+    if (/^[#＃]?\d{1,3}\s*[.、)．]$/.test(s)) {
+      buf = s;
+      return;
+    }
+    if (buf) {
+      s = buf + ' ' + s;
+      buf = '';
+    }
+    add(parseItem(s, out.length));
+  });
+
+  return out;
+}
+
+/**
+ * 纯粹的名字列表（群成员昵称复制粘贴）：换行 / 逗号 / 顿号 / 分号 / 多个空格分隔
+ */
+function parseNameList(text) {
+  var norm = normalize(text);
+  var pieces = norm.split(/[\n,，、;；\t]+| {2,}/);
+  var out = [];
+  var seen = {};
+  pieces.forEach(function (p, i) {
+    var item = parseItem(p, i);
+    if (!item) return;
+    if (seen[item.name]) return;
+    seen[item.name] = 1;
+    out.push(item);
+  });
+  return out;
+}
+
+/**
+ * 自动判断是接龙还是名单
+ */
+function parseAny(text) {
+  var norm = normalize(text);
+  var numbered = (norm.match(/^[\s#＃]*\d{1,3}\s*[.、)．]/gm) || []).length;
+  if (/接龙/.test(norm) || numbered >= 2) return parseSolitaire(text);
+  return parseNameList(text);
+}
+
+module.exports = {
+  parseAny: parseAny,
+  parseSolitaire: parseSolitaire,
+  parseNameList: parseNameList,
+  normalize: normalize
+};
+
+});
+__def('utils/code.js', function (module, exports, require) {
+/**
+ * 名单口令：把群成员压成一段可以发到群里复制的文本
+ * 群友粘贴即可还原同一份名单（不需要服务器）
+ */
+
+function utf8Bytes(str) {
+  var bytes = [];
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    if (c < 0x80) bytes.push(c);
+    else if (c < 0x800) {
+      bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+    } else if (c < 0xd800 || c >= 0xe000) {
+      bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    } else {
+      i++;
+      var c2 = str.charCodeAt(i);
+      var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+      bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    }
+  }
+  return bytes;
+}
+
+function bytesToUtf8(bytes) {
+  var out = '';
+  var i = 0;
+  while (i < bytes.length) {
+    var b = bytes[i];
+    if (b < 0x80) {
+      out += String.fromCharCode(b);
+      i += 1;
+    } else if (b < 0xe0) {
+      out += String.fromCharCode(((b & 0x1f) << 6) | (bytes[i + 1] & 0x3f));
+      i += 2;
+    } else if (b < 0xf0) {
+      out += String.fromCharCode(((b & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f));
+      i += 3;
+    } else {
+      var cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3f) << 12) | ((bytes[i + 2] & 0x3f) << 6) | (bytes[i + 3] & 0x3f);
+      cp -= 0x10000;
+      out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+      i += 4;
+    }
+  }
+  return out;
+}
+
+var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function b64encode(str) {
+  var bytes = utf8Bytes(str);
+  var out = '';
+  for (var i = 0; i < bytes.length; i += 3) {
+    var b1 = bytes[i];
+    var b2 = bytes[i + 1];
+    var b3 = bytes[i + 2];
+    out += B64[b1 >> 2];
+    out += B64[((b1 & 3) << 4) | ((b2 || 0) >> 4)];
+    out += b2 === undefined ? '=' : B64[((b2 & 15) << 2) | ((b3 || 0) >> 6)];
+    out += b3 === undefined ? '=' : B64[b3 & 63];
+  }
+  return out;
+}
+
+function b64decode(str) {
+  var s = (str || '').replace(/[^A-Za-z0-9+/=]/g, '');
+  var bytes = [];
+  for (var i = 0; i < s.length; i += 4) {
+    var c1 = B64.indexOf(s[i]);
+    var c2 = B64.indexOf(s[i + 1]);
+    var c3 = s[i + 2] === '=' || s[i + 2] === undefined ? -1 : B64.indexOf(s[i + 2]);
+    var c4 = s[i + 3] === '=' || s[i + 3] === undefined ? -1 : B64.indexOf(s[i + 3]);
+    bytes.push((c1 << 2) | (c2 >> 4));
+    if (c3 >= 0) bytes.push(((c2 & 15) << 4) | (c3 >> 2));
+    if (c4 >= 0) bytes.push(((c3 & 3) << 6) | c4);
+  }
+  return bytesToUtf8(bytes);
+}
+
+var PREFIX = 'LXR1:';
+
+/** members -> 口令 */
+function encodeRoster(members, groupName) {
+  var payload = {
+    g: groupName || '',
+    m: members.map(function (m) { return [m.name, m.gender || '', m.wins || 0, m.games || 0]; })
+  };
+  return PREFIX + b64encode(JSON.stringify(payload));
+}
+
+/** 口令 -> { groupName, members:[{name,gender,wins,games}] } */
+function decodeRoster(code) {
+  if (!code) return null;
+  var s = String(code).trim();
+  if (s.indexOf(PREFIX) !== 0) return null;
+  try {
+    var obj = JSON.parse(b64decode(s.slice(PREFIX.length)));
+    if (!obj || !obj.m) return null;
+    return {
+      groupName: obj.g || '',
+      members: obj.m.map(function (row) {
+        return { name: row[0], gender: row[1] || '', wins: row[2] || 0, games: row[3] || 0 };
+      })
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+module.exports = { encodeRoster: encodeRoster, decodeRoster: decodeRoster };
+
+});
+__def('utils/cloud.js', function (module, exports, require) {
+/**
+ * 云开发同步层（可选）
+ * 一个群 = 一条文档（整份快照），群成员谁改都会覆盖成最新一份，够用且简单。
+ * 没配置 config.js 里的 cloudEnvId 时，所有函数直接返回，不影响本地使用。
+ */
+
+var cfg = require('../config.js');
+
+var COLLECTION = 'lxlx_groups';
+var ready = false;
+
+function enabled() {
+  // 只在 friends（少量朋友自用）模式启用；公开版走云函数，local 版纯本地
+  return (cfg.mode || 'local') === 'friends' && !!(cfg && cfg.cloudEnvId) &&
+    typeof wx !== 'undefined' && wx.cloud;
+}
+
+function init() {
+  if (!enabled()) return false;
+  if (ready) return true;
+  try {
+    wx.cloud.init({ env: cfg.cloudEnvId, traceUser: true });
+    ready = true;
+  } catch (e) {
+    ready = false;
+  }
+  return ready;
+}
+
+function db() {
+  return wx.cloud.database();
+}
+
+function docId(code) {
+  return 'g_' + code;
+}
+
+function makeCode() {
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var s = '';
+  for (var i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+  return s;
+}
+
+/** 整份快照推到云端 */
+function push(dbData) {
+  if (!init()) return Promise.resolve({ ok: false, reason: 'cloud-off' });
+  var code = dbData.group && dbData.group.cloudId;
+  if (!code) return Promise.resolve({ ok: false, reason: 'no-group' });
+
+  var snapshot = {
+    code: code,
+    name: dbData.group.name || '',
+    members: dbData.members || [],
+    sessions: dbData.sessions || [],
+    updatedAt: Date.now()
+  };
+
+  return db().collection(COLLECTION).doc(docId(code)).set({ data: snapshot }).then(function () {
+    return { ok: true };
+  }).catch(function (e) {
+    return { ok: false, reason: 'push-fail', error: e };
+  });
+}
+
+/** 从云端拉整份快照 */
+function pull(code) {
+  if (!init() || !code) return Promise.resolve(null);
+  return db().collection(COLLECTION).doc(docId(code)).get().then(function (res) {
+    return res && res.data ? res.data : null;
+  }).catch(function () {
+    return null;
+  });
+}
+
+/** 建群：把当前本地数据推成新群，返回群码 */
+function createGroup(dbData, name) {
+  if (!init()) return Promise.resolve(null);
+  var code = makeCode();
+  dbData.group.cloudId = code;
+  if (name) dbData.group.name = name;
+  return push(dbData).then(function (r) {
+    return r.ok ? code : null;
+  });
+}
+
+/**
+ * 双向同步：先看云端是否有更新（在别人手机上打的），有就并进本地，再把合并结果推上去。
+ * 用 merge 而不是整份覆盖，两台手机同时记分也不会互相抹掉（合并是幂等的）。
+ */
+function sync(dbData) {
+  if (!init()) return Promise.resolve({ ok: false, reason: 'cloud-off' });
+  var code = dbData.group && dbData.group.cloudId;
+  if (!code) return Promise.resolve({ ok: false, reason: 'no-group' });
+
+  return pull(code).then(function (snap) {
+    if (snap && snap.updatedAt && snap.updatedAt > (dbData.lastSyncAt || 0)) {
+      var backup = require('./backup.js');
+      try {
+        backup.mergeInto(dbData, {
+          members: snap.members || [],
+          sessions: snap.sessions || []
+        });
+        if (snap.name) dbData.group.name = snap.name;
+      } catch (e) {}
+    }
+    return push(dbData).then(function (r) {
+      if (r.ok) dbData.lastSyncAt = Date.now();
+      return { ok: r.ok, merged: !!(snap && snap.updatedAt), reason: r.reason };
+    });
+  });
+}
+
+/**
+ * 加入群：拉云端快照并"合并"进本地（不是覆盖）
+ * 覆盖会丢掉本地刚记的分；合并按成员姓名、场次 id/日期+标题、比分内容去重，幂等。
+ */
+function joinGroup(code, localDB) {
+  return pull(code).then(function (snap) {
+    if (!snap) return null;
+    var backup = require('./backup.js');
+    localDB.group.cloudId = code;
+    localDB.group.name = snap.name || localDB.group.name;
+    try {
+      backup.mergeInto(localDB, {
+        members: snap.members || [],
+        sessions: snap.sessions || []
+      });
+    } catch (e) {}
+    if (!localDB.members.length && snap.members) localDB.members = snap.members;
+    if (!localDB.sessions.length && snap.sessions) localDB.sessions = snap.sessions;
+    localDB.seeded = true;
+    return localDB;
+  });
+}
+
+module.exports = {
+  enabled: enabled,
+  init: init,
+  push: push,
+  pull: pull,
+  createGroup: createGroup,
+  joinGroup: joinGroup,
+  makeCode: makeCode,
+  COLLECTION: COLLECTION,
+  sync: sync
+};
+
+});
+__def('utils/backup.js', function (module, exports, require) {
+/**
+ * 备份 / 迁移 / 合并
+ * - makePayload：把一个群的整份数据打包成可复制的 JSON 文本
+ * - parsePayload：解析文本（容错取 data / 直接 db）
+ * - mergeInto：把别人的数据并进本机（成员按姓名去重、比赛按 id/日期标题匹配、比分按内容去重）
+ * 用途：换手机搬迁；以及「一台手机当汇总机」时，收其他人的战绩口令/文件后合并。
+ */
+
+var PREFIX = 'LXR-BAK1:';
+
+function makePayload(db) {
+  var payload = {
+    app: 'lxlx-rotation',
+    v: 3,
+    exportedAt: new Date().toISOString(),
+    group: { name: (db.group && db.group.name) || '', cloudId: (db.group && db.group.cloudId) || '' },
+    members: db.members || [],
+    sessions: db.sessions || []
+  };
+  return PREFIX + JSON.stringify(payload);
+}
+
+function parsePayload(text) {
+  if (!text) return null;
+  var s = String(text).trim();
+  if (s.indexOf(PREFIX) === 0) s = s.slice(PREFIX.length);
+  var obj = null;
+  try { obj = JSON.parse(s); } catch (e) { return null; }
+  if (obj && obj.data && obj.data.members) return obj.data;
+  if (obj && obj.members) return obj;
+  return null;
+}
+
+function sigMatch(m) {
+  return (m.t1 || []).join('-') + '|' + (m.t2 || []).join('-') + '|' + (m.s1 || 0) + ':' + (m.s2 || 0);
+}
+
+function mergeInto(target, incoming) {
+  var report = { members: 0, sessions: 0, matches: 0 };
+  if (!target || !incoming) return report;
+
+  var byName = {};
+  target.members.forEach(function (m) { byName[m.name] = m; });
+
+  // 1) 成员按姓名对齐，记 id 映射
+  var idMap = {};
+  (incoming.members || []).forEach(function (m) {
+    var hit = byName[m.name];
+    if (hit) {
+      idMap[m.id] = hit.id;
+      if (!hit.gender && m.gender) hit.gender = m.gender;
+      return;
+    }
+    var copy = {
+      id: m.id || ('m_' + Math.random().toString(36).slice(2, 8)),
+      name: m.name,
+      gender: m.gender || 'M',
+      joinedAt: m.joinedAt || Date.now()
+    };
+    target.members.push(copy);
+    byName[copy.name] = copy;
+    idMap[m.id] = copy.id;
+    report.members += 1;
+  });
+
+  function remap(id) { return idMap[id] || id; }
+
+  // 2) 比赛：同 id 或 同日期+标题 视为同一场
+  (incoming.sessions || []).forEach(function (s) {
+    var exist = null;
+    target.sessions.forEach(function (t) {
+      if (t.id === s.id) exist = t;
+      else if (!exist && t.date === s.date && t.title === s.title) exist = t;
+    });
+
+    var ms = (s.matches || []).map(function (m) {
+      return {
+        id: m.id || ('r_' + Math.random().toString(36).slice(2, 8)),
+        t1: (m.t1 || []).map(remap),
+        t2: (m.t2 || []).map(remap),
+        h1: Number(m.h1 || 0), h2: Number(m.h2 || 0),
+        s1: Number(m.s1 || 0), s2: Number(m.s2 || 0)
+      };
+    });
+
+    if (exist) {
+      var have = {};
+      (exist.matches || []).forEach(function (m) { have[sigMatch(m)] = 1; });
+      ms.forEach(function (m) {
+        var k = sigMatch(m);
+        if (have[k]) return;
+        exist.matches.push(m);
+        have[k] = 1;
+        report.matches += 1;
+      });
+      if (s.status === '已结束') exist.status = '已结束';
+      return;
+    }
+
+    target.sessions.push({
+      id: s.id || ('s_' + Math.random().toString(36).slice(2, 8)),
+      title: s.title || '导入比赛',
+      date: s.date || '',
+      mode: s.mode || 'doubles',
+      points: s.points || '15',
+      vsMode: s.vsMode || 'balanced',
+      status: s.status || '已结束',
+      courts: s.courts || 1,
+      players: (s.players || []).map(remap),
+      matches: ms,
+      createdAt: s.createdAt || Date.now(),
+      endedAt: s.endedAt || 0
+    });
+    report.sessions += 1;
+    report.matches += ms.length;
+  });
+
+  target.seeded = true;
+  return report;
+}
+
+module.exports = { makePayload: makePayload, parsePayload: parsePayload, mergeInto: mergeInto, PREFIX: PREFIX };
+
+});
+__def('utils/api.js', function (module, exports, require) {
+/**
+ * 云函数通道（公开版用）
+ * - 小程序端不直连数据库，全部走 cloudfunctions/lxlx
+ * - H5 / 自用版没有 wx.cloud，enabled() 恒为 false，所有调用安全降级
+ */
+
+var cfg = require('../config.js');
+var ready = false;
+
+/** 只判断"有没有配云 + 有没有 cloud 能力"，与 mode 无关（截图识别自用版也能用） */
+function cloudReady() {
+  return !!cfg.cloudEnvId && typeof wx !== 'undefined' && wx.cloud &&
+    typeof wx.cloud.callFunction === 'function';
+}
+
+function enabled() {
+  return cfg.mode === 'public' && !!cfg.cloudEnvId &&
+    typeof wx !== 'undefined' && wx.cloud && typeof wx.cloud.callFunction === 'function';
+}
+
+function init() {
+  if (!enabled()) return false;
+  if (ready) return true;
+  try {
+    wx.cloud.init({ env: cfg.cloudEnvId, traceUser: true });
+    ready = true;
+  } catch (e) { ready = false; }
+  return ready;
+}
+
+/** 统一返回 { ok, data, reason }，不抛异常，调用方不用到处 catch */
+function call(action, payload) {
+  if (!init()) return Promise.resolve({ ok: false, reason: 'cloud-off' });
+  return new Promise(function (resolve) {
+    try {
+      wx.cloud.callFunction({
+        name: cfg.functionName || 'lxlx',
+        data: Object.assign({ action: action }, payload || {}),
+        success: function (res) {
+          var r = (res && res.result) || {};
+          if (r.ok === true) resolve({ ok: true, data: r.data });
+          else resolve({ ok: false, reason: r.reason || 'fail', msg: r.msg || '' });
+        },
+        fail: function (e) {
+          resolve({ ok: false, reason: 'network', msg: (e && e.errMsg) || '' });
+        }
+      });
+    } catch (e) {
+      resolve({ ok: false, reason: 'exception', msg: e && e.message });
+    }
+  });
+}
+
+module.exports = {
+  enabled: enabled,
+  cloudReady: cloudReady,
+  init: init,
+  call: call,
+  login: function () { return call('login'); },
+  createGroup: function (name, members, openJoin) {
+    return call('createGroup', { name: name, members: members || [], openJoin: openJoin !== false });
+  },
+  join: function (code) { return call('join', { code: code }); },
+  pull: function (code, since, full) { return call('pull', { code: code, since: since || 0, full: !!full }); },
+  pushMembers: function (code, members) { return call('pushMembers', { code: code, members: members }); },
+  pushSession: function (code, session) { return call('pushSession', { code: code, session: session }); },
+  delSession: function (code, sid) { return call('delSession', { code: code, sid: sid }); },
+  approve: function (code, target, accept) { return call('approve', { code: code, target: target, accept: !!accept }); },
+  setRole: function (code, target, role) { return call('setRole', { code: code, target: target, role: role }); },
+  transfer: function (code, target) { return call('transfer', { code: code, target: target }); },
+  removeRole: function (code, target) { return call('removeRole', { code: code, target: target }); },
+  setOpenJoin: function (code, openJoin) { return call('setOpenJoin', { code: code, openJoin: !!openJoin }); },
+  leave: function (code) { return call('leave', { code: code }); },
+  rename: function (code, name) { return call('rename', { code: code, name: name }); },
+  dissolve: function (code) { return call('dissolve', { code: code }); },
+  checkText: function (texts) { return call('checkText', { texts: texts }); },
+
+  /** 图片先传云存储，再把 fileID 交给云函数做 OCR */
+  uploadImage: function (filePath) {
+    if (!init()) return Promise.resolve({ ok: false, reason: 'cloud-off' });
+    return new Promise(function (resolve) {
+      try {
+        wx.cloud.uploadFile({
+          cloudPath: 'lxlx-ocr/' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.png',
+          filePath: filePath,
+          success: function (r) { resolve({ ok: true, data: { fileID: r.fileID } }); },
+          fail: function (e) { resolve({ ok: false, reason: 'network', msg: e && e.errMsg }); }
+        });
+      } catch (e) { resolve({ ok: false, reason: 'exception', msg: e && e.message }); }
+    });
+  },
+  ocr: function (fileID) { return call('ocr', { fileID: fileID }); }
+};
+
+});
+__def('utils/sync.js', function (module, exports, require) {
+/**
+ * 同步调度层（三版共用一个入口）
+ *
+ *   local   ：什么都不做，纯本地
+ *   friends ：整包快照 + 合并（utils/cloud.js，简单、省事）
+ *   public  ：云函数鉴权 + 按场写（utils/api.js，公开上线用，不互相覆盖）
+ *
+ * 约定：所有函数返回 Promise，并且只改传进来的 db 对象，落盘由调用方用 store.saveLocal 完成。
+ */
+
+var cfg = require('../config.js');
+var cloud = require('./cloud.js');
+var api = require('./api.js');
+
+function mode() { return cfg.mode || 'local'; }
+function isPublic() { return mode() === 'public'; }
+function isFriends() { return mode() === 'friends'; }
+
+function enabled() {
+  if (isPublic()) return api.enabled();
+  if (isFriends()) return cloud.enabled();
+  return false;
+}
+
+/** 简易内容指纹（判断"这份数据我推过没有"，避免重复写云） */
+function sig(v) {
+  var s = '';
+  try { s = JSON.stringify(v) || ''; } catch (e) { s = ''; }
+  var h = 5381;
+  for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36) + ':' + s.length;
+}
+
+/* ------------------------------ 身份 / 建群 / 加入 ------------------------------ */
+
+function login() {
+  if (!isPublic()) return Promise.resolve(null);
+  return api.login().then(function (r) {
+    return r.ok ? r.data.openid : null;
+  });
+}
+
+/** 建群：public 走云函数（拿到 8 位群码 + 服务端角色），friends 走旧的快照 */
+function createGroup(db, name) {
+  if (!enabled()) return Promise.resolve(null);
+
+  if (isFriends()) {
+    return cloud.createGroup(db, name).then(function (code) {
+      if (code) {
+        db.group.cloudId = code;
+        if (name) db.group.name = name;
+      }
+      return code;
+    });
+  }
+
+  return api.createGroup(name || db.group.name, db.members || [], cfg.limits ? cfg.limits.openJoin : true)
+    .then(function (r) {
+      if (!r.ok || !r.data) return null;
+      var g = r.data.group || {};
+      db.group.cloudId = r.data.code;
+      db.group.name = g.name || name || db.group.name;
+      db.group.role = 'owner';
+      db.group.ownerOpenid = g.ownerOpenid || '';
+      db.group.openJoin = g.openJoin !== false;
+      db.group.roles = g.roles || [];
+      db.group.requests = g.requests || [];
+      db._push = { members: sig(db.members || []), sessions: {} };
+      (db.sessions || []).forEach(function (s) { db._push.sessions[s.id] = sig(s); });
+      db._pullSince = 0;
+      db.seeded = true;
+      return r.data.code;
+    });
+}
+
+/**
+ * 凭群码加入
+ * @returns {status:'joined'|'pending'|'fail', code, role, db}
+ */
+function join(code, db) {
+  if (!enabled()) return Promise.resolve({ status: 'fail', reason: 'cloud-off' });
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return Promise.resolve({ status: 'fail', reason: 'bad-code' });
+
+  if (isFriends()) {
+    return cloud.joinGroup(code, db).then(function (nd) {
+      if (!nd) return { status: 'fail', reason: 'no-group' };
+      // joinGroup 已经把云端数据合并进本地了，这里只补群信息，别覆盖本地刚记的分
+      db.group.cloudId = code;
+      db.members = nd.members || db.members;
+      db.sessions = nd.sessions || db.sessions;
+      db.seeded = true;
+      return { status: 'joined', role: 'member', db: db };
+    });
+  }
+
+  return api.join(code).then(function (r) {
+    if (!r.ok) return { status: 'fail', reason: r.reason || 'no-group' };
+    var status = r.data.status;
+    var g = r.data.group || {};
+    if (status === 'joined') {
+      db.group.cloudId = code;
+      db.group.role = r.data.role || 'member';
+      db.group.ownerOpenid = g.ownerOpenid || '';
+      db.group.name = g.name || db.group.name;
+      db.group.openJoin = g.openJoin !== false;
+      db.group.roles = g.roles || [];
+      db.group.requests = g.requests || [];
+      db.members = (g.members || []).slice();
+      db.sessions = [];
+      db._push = { members: sig(db.members), sessions: {} };
+      db._pullSince = 0;
+      db.seeded = true;
+      return pull(db).then(function () {
+        return { status: 'joined', role: db.group.role, db: db };
+      });
+    }
+    db.group.requests = g.requests || [];
+    return { status: status === 'pending' ? 'pending' : 'fail', code: code, db: db };
+  });
+}
+
+/* ---------------------------------- 拉取 ---------------------------------- */
+
+function pull(db) {
+  if (!enabled()) return Promise.resolve({ ok: false, reason: 'cloud-off' });
+  var code = db.group && db.group.cloudId;
+  if (!code) return Promise.resolve({ ok: false, reason: 'no-group' });
+
+  if (isFriends()) {
+    return cloud.sync(db).then(function (r) {
+      return { ok: !!r.ok, merged: !!r.merged };
+    });
+  }
+
+  var since = db._pullSince || 0;
+  return api.pull(code, since, !since).then(function (r) {
+    if (!r.ok) {
+      if (r.reason === 'not-member') {
+        // 被移出群了：本地保留数据但标成只读，避免继续写
+        db.group.role = '';
+      }
+      return { ok: false, reason: r.reason };
+    }
+    var d = r.data || {};
+    var g = d.group || {};
+    db.group.name = g.name || db.group.name;
+    db.group.role = d.role || db.group.role;
+    db.group.ownerOpenid = g.ownerOpenid || db.group.ownerOpenid;
+    db.group.openJoin = g.openJoin !== false;
+    db.group.roles = g.roles || [];
+    db.group.requests = g.requests || [];
+
+    // 球友名单以服务端为准（服务端保证名字唯一、上限、内容安全）
+    if (g.members && g.members.length) {
+      db.members = g.members.slice();
+      db._push = db._push || { members: '', sessions: {} };
+      db._push.members = sig(db.members);
+    }
+
+    // 按场合并：同 id 覆盖，缺的补进来（增量只带 since 之后更新的）
+    var map = {};
+    (db.sessions || []).forEach(function (s) { map[s.id] = s; });
+    (d.sessions || []).forEach(function (s) {
+      var hit = map[s.id];
+      if (hit) {
+        for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) hit[k] = s[k];
+      } else {
+        (db.sessions || (db.sessions = [])).push(s);
+      }
+      map[s.id] = s;
+    });
+    // 服务端已删掉的场次
+    (d.tombstones || []).forEach(function (t) {
+      db.sessions = (db.sessions || []).filter(function (s) { return s.id !== t.sid; });
+    });
+
+    db.sessions.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    if (db.currentId && !db.sessions.some(function (s) { return s.id === db.currentId; })) {
+      db.currentId = db.sessions.length ? db.sessions[0].id : '';
+    }
+
+    db._push = db._push || { members: '', sessions: {} };
+    db._push.sessions = db._push.sessions || {};
+    (d.sessions || []).forEach(function (s) { db._push.sessions[s.id] = sig(s); });
+
+    db._pullSince = d.serverTime || Date.now();
+    db.seeded = true;
+    return { ok: true, merged: (d.sessions || []).length > 0 };
+  });
+}
+
+/* ---------------------------------- 推送 ---------------------------------- */
+
+/**
+ * 本地保存后调用：只把"变过的东西"写上去
+ * @param persist 落盘回调（store.saveLocal），用于记住已推送的指纹
+ */
+function afterSave(db, persist) {
+  if (!enabled()) return Promise.resolve(null);
+
+  if (isFriends()) {
+    return cloud.push(db).then(function (r) {
+      if (r && r.ok) db.lastSyncAt = Date.now();
+      return r;
+    });
+  }
+
+  var code = db.group && db.group.cloudId;
+  if (!code) return Promise.resolve(null);
+  if (db.group.role === '') return Promise.resolve({ ok: false, reason: 'readonly' });
+
+  db._push = db._push || { members: '', sessions: {} };
+  db._push.sessions = db._push.sessions || {};
+
+  var jobs = [];
+  var msig = sig(db.members || []);
+  if (msig !== db._push.members) {
+    jobs.push({ kind: 'members', sig: msig, p: api.pushMembers(code, db.members || []) });
+  }
+
+  (db.sessions || []).forEach(function (s) {
+    var ssig = sig(s);
+    if (ssig !== db._push.sessions[s.id]) {
+      jobs.push({ kind: 'session', sid: s.id, sig: ssig, p: api.pushSession(code, s) });
+    }
+  });
+
+  // 本地删掉的场次（之前推过、现在没了）
+  Object.keys(db._push.sessions).forEach(function (sid) {
+    if (!(db.sessions || []).some(function (s) { return s.id === sid; })) {
+      jobs.push({ kind: 'del', sid: sid, p: api.delSession(code, sid) });
+    }
+  });
+
+  if (!jobs.length) return Promise.resolve({ ok: true, pushed: 0 });
+
+  return Promise.all(jobs.map(function (j) {
+    return j.p.then(function (r) { j.r = r; return r; });
+  })).then(function () {
+    var failed = jobs.filter(function (j) { return j.r && j.r.ok === false && j.r.reason === 'no-auth'; });
+    jobs.forEach(function (j) {
+      if (!j.r || j.r.ok !== true) return;
+      if (j.kind === 'members') db._push.members = j.sig;
+      else if (j.kind === 'session') db._push.sessions[j.sid] = j.sig;
+      else if (j.kind === 'del') delete db._push.sessions[j.sid];
+    });
+    if (persist) persist(db);
+    return { ok: !failed.length, pushed: jobs.length, readonly: failed.length > 0 };
+  });
+}
+
+/* --------------------------------- 内容安全 --------------------------------- */
+
+/** UGC 文本送检：public 走微信检测；local/friends 直接放行 */
+function check(texts) {
+  if (!isPublic() || !api.enabled()) return Promise.resolve({ ok: true });
+  var list = (texts || []).filter(function (t) { return t && String(t).trim(); });
+  if (!list.length) return Promise.resolve({ ok: true });
+  return api.checkText(list).then(function (r) {
+    return { ok: !!r.ok, reason: r.reason };
+  });
+}
+
+/**
+ * 截图识别（仅公开版）：选图 → 上传云存储 → 云函数 OCR
+ * 自用版 / 本地版没有云函数，返回 need-cloud，由页面提示改用文本口令
+ */
+function ocr(filePath) {
+  // 自用版也能用：只要配了 cloudEnvId 并部署了 lxlx 云函数
+  if (!api.cloudReady()) return Promise.resolve({ ok: false, reason: 'need-cloud' });
+  return api.uploadImage(filePath).then(function (r) {
+    if (!r.ok) return r;
+    return api.ocr(r.data.fileID);
+  });
+}
+
+/** 群管理动作的薄封装，页面直接用 */
+function admin(action, code, payload) {
+  if (!isPublic() || !api.enabled()) return Promise.resolve({ ok: false, reason: 'not-public' });
+  var fn = {
+    approve: function () { return api.approve(code, payload.target, payload.accept); },
+    setRole: function () { return api.setRole(code, payload.target, payload.role); },
+    transfer: function () { return api.transfer(code, payload.target); },
+    removeRole: function () { return api.removeRole(code, payload.target); },
+    setOpenJoin: function () { return api.setOpenJoin(code, !!payload.openJoin); },
+    leave: function () { return api.leave(code); },
+    rename: function () { return api.rename(code, payload.name); },
+    dissolve: function () { return api.dissolve(code); }
+  }[action];
+  return fn ? fn() : Promise.resolve({ ok: false, reason: 'unknown' });
+}
+
+module.exports = {
+  mode: mode,
+  isPublic: isPublic,
+  isFriends: isFriends,
+  enabled: enabled,
+  login: login,
+  createGroup: createGroup,
+  join: join,
+  pull: pull,
+  afterSave: afterSave,
+  check: check,
+  ocr: ocr,
+  ocrReady: function () { return api.cloudReady(); },
+  admin: admin,
+  sig: sig
+};
+
+});
+__def('utils/safe.js', function (module, exports, require) {
+/**
+ * 内容安全与失败提示（公开版必需，其它版本自动放行）
+ */
+var sync = require('./sync.js');
+
+var REASON = {
+  'risky-text': '文本没通过微信内容安全检测，换个说法再试',
+  'risky-name': '名称没通过微信内容安全检测，换一个',
+  'rate-limit': '今天操作太频繁了，明天再来',
+  'no-auth': '没有权限做这个操作（需要群主/管理员）',
+  'group-full': '这个群人数已满',
+  'not-member': '你不在这个群里（可能被移出了），可以让群主重新拉你',
+  'no-group': '群码无效，或群已解散',
+  'readonly': '当前是只读状态（你被移出群了），不能记分',
+  'network': '网络不太好，稍后再试',
+  'owner-leave': '群主不能直接退出，先把群主转给别人'
+};
+
+function reasonText(reason) {
+  return REASON[reason] || '操作没成功，稍后再试';
+}
+
+/** 过内容安全检测；不通过就弹窗并返回 false */
+function guard(texts) {
+  return sync.check(texts).then(function (r) {
+    if (r.ok) return true;
+    if (typeof wx !== 'undefined' && wx.showModal) {
+      wx.showModal({ title: '内容未通过检测', content: REASON['risky-text'], showCancel: false });
+    }
+    return false;
+  });
+}
+
+/** 统一的失败提示 */
+function toast(reason) {
+  if (typeof wx === 'undefined' || !wx.showToast) return;
+  wx.showToast({ title: reasonText(reason), icon: 'none', duration: 2200 });
+}
+
+module.exports = { guard: guard, toast: toast, reasonText: reasonText, REASON: REASON };
+
+});
+/* 欢乐逻芯羽毛球轮转 · H5 版界面层 */
+(function () {
+var store = __req('','utils/store.js');
+var stats = __req('','utils/stats.js');
+var parse = __req('','utils/parse.js');
+var MATCH = __req('','utils/match.js');
+var H = __req('','utils/handicap.js');
+var code = __req('','utils/code.js');
+var backup = __req('','utils/backup.js');
+
+var root = document.getElementById('app');
+var tabs = [
+  { id: 'home', label: '比赛' },
+  { id: 'setup', label: '轮转' },
+  { id: 'rank', label: '排行' },
+  { id: 'members', label: '成员' }
+];
+var route = { name: 'home', id: '' };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]);
+  });
+}
+function fmtPct(p) { return Math.round(p * 100) + '%'; }
+
+/* ---------- 通用弹窗 ---------- */
+function dialog(opts) {
+  var mask = document.createElement('div');
+  mask.className = 'mask';
+  mask.innerHTML =
+    '<div class="dlg">' +
+    '<div class="dlg-t">' + esc(opts.title || '') + '</div>' +
+    (opts.text ? '<div class="dlg-s">' + esc(opts.text) + '</div>' : '') +
+    (opts.textarea ? '<textarea class="ta" id="dlgInp" placeholder="' + esc(opts.placeholder || '') + '">' + esc(opts.value || '') + '</textarea>'
+      : opts.input ? '<input class="inp" id="dlgInp" value="' + esc(opts.value || '') + '" placeholder="' + esc(opts.placeholder || '') + '">' : '') +
+    (opts.select ? '<select class="inp" id="dlgSel">' + opts.select.map(function (o) {
+      return '<option value="' + esc(o.v) + '"' + (o.v === opts.value ? ' selected' : '') + '>' + esc(o.t) + '</option>';
+    }).join('') + '</select>' : '') +
+    '<div class="dlg-b">' + (opts.cancel === false ? '' : '<button class="btn ghost" id="dlgC">' + esc(opts.cancelText || '取消') + '</button>') +
+    '<button class="btn primary" id="dlgO">' + esc(opts.okText || '确定') + '</button></div>' +
+    '</div>';
+  document.body.appendChild(mask);
+  function close() { document.body.removeChild(mask); }
+  mask.querySelector('#dlgO').onclick = function () {
+    var v = (opts.input || opts.textarea) ? mask.querySelector('#dlgInp').value.trim() : (opts.select ? mask.querySelector('#dlgSel').value : true);
+    close();
+    if (opts.onOk) opts.onOk(v);
+  };
+  var c = mask.querySelector('#dlgC');
+  if (c) c.onclick = function () { close(); if (opts.onCancel) opts.onCancel(); };
+  var inp = mask.querySelector('#dlgInp');
+  if (inp) setTimeout(function () { inp.focus(); }, 60);
+}
+function toast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function () { t.remove(); }, 1800);
+}
+
+/* ---------- 数据 ---------- */
+function db() { return store.load(); }
+
+/* ---------- 视图 ---------- */
+function renderHome() {
+  var d = db();
+  var st = stats.compute(d.sessions, d.members);
+  var gid = store.currentGroupId();
+  var live = d.sessions.filter(function (s) { return s.status === '进行中'; })[0];
+  var hist = d.sessions.filter(function (s) { return s !== live; });
+
+  var h = '';
+  h += '<div class="hero">' +
+    '<div class="hero-t">欢乐逻芯羽毛球轮转</div>' +
+    '<div class="hero-s">' + esc(d.group.name) + ' · ' + d.members.length + ' 位球友</div>' +
+    '<div class="stats3">' +
+    '<div><b>' + st.totalMatches + '</b><span>已记对局</span></div>' +
+    '<div><b>' + d.sessions.filter(function (s) { return s.status === '已结束'; }).length + '</b><span>完成比赛</span></div>' +
+    '<div><b>' + (st.rank.length ? Math.round(st.rank.reduce(function (a, r) { return a + r.pct; }, 0) / st.rank.length * 100) + '%' : '50%') + '</b><span>群平均胜率</span></div>' +
+    '</div>' +
+    '<button class="hero-btn" data-go="setup">发起一场轮转</button>' +
+    '</div>';
+
+  h += '<div class="card"><div class="card-h"><b>我的群（' + store.listGroups().length + '）</b>' +
+    '<button class="mini" data-act="addGroup">＋ 新建群</button></div>';
+  store.listGroups().forEach(function (g) {
+    h += '<div class="row' + (g.current ? ' on' : '') + '" data-act="switchGroup" data-id="' + g.id + '">' +
+      '<div class="grow"><div class="nm">' + esc(g.name) + (g.current ? '<em>当前</em>' : '') + '</div>' +
+      '<div class="sub">' + (g.code ? '群码 ' + g.code : '本地群') + '</div></div>' +
+      '<span class="lnk" data-act="renameGroup" data-id="' + g.id + '">改名</span>' +
+      (store.listGroups().length > 1 ? '<span class="lnk red" data-act="delGroup" data-id="' + g.id + '">删除</span>' : '') +
+      '</div>';
+  });
+  h += '</div>';
+
+  if (live) {
+    var done = 0;
+    (live.matches || []).forEach(function (m) {
+      if (Number(m.s1) !== Number(m.s2) && !(Number(m.s1) === Number(m.h1) && Number(m.s2) === Number(m.h2))) done++;
+    });
+    h += '<div class="card live" data-go="session" data-id="' + live.id + '">' +
+      '<div class="card-h"><b>' + esc(live.title) + '</b><span class="pill">进行中</span></div>' +
+      '<div class="sub">' + esc(live.date) + ' · ' + (live.mode === 'singles' ? '单打' : '双打') + ' · ' + (live.points || '15') + ' 分制 · 已记 ' + done + '/' + (live.matches || []).length + ' 局</div>' +
+      '<div class="chips">' + (live.players || []).map(function (id) {
+        var mm = store.memberMap(d)[id] || { name: '?' };
+        return '<span class="tag' + (mm.gender === 'F' ? ' fem' : '') + '">' + esc(mm.name) + '</span>';
+      }).join('') + '</div></div>';
+  }
+
+  h += '<div class="card"><div class="card-h"><b>历史比赛</b><span class="sub">' + hist.length + ' 场</span></div>';
+  if (!hist.length) h += '<div class="empty">还没打完过比赛</div>';
+  hist.forEach(function (s) {
+    h += '<div class="row" data-go="session" data-id="' + s.id + '">' +
+      '<div class="grow"><div class="nm">' + esc(s.title) + '</div>' +
+      '<div class="sub">' + esc(s.date) + ' · ' + esc(s.status) + ' · ' + (s.matches || []).length + ' 局</div></div>' +
+      '<span class="sub">›</span></div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+function renderSetup() {
+  var d = db();
+  var st = stats.compute(d.sessions, d.members);
+  var map = store.memberMap(d);
+  var members = d.members.map(function (m) {
+    var q = st.byId[m.id] || { pct: 0.5, games: 0 };
+    return {
+      id: m.id, name: m.name, female: m.gender === 'F',
+      pctText: fmtPct(q.pct), games: q.games,
+      selected: setupState.selected.indexOf(m.id) >= 0
+    };
+  });
+  var h = '<div class="navline"><span class="lnk" data-go="home">‹ 返回比赛</span><b>新建轮转</b><span style="width:70px"></span></div>';
+  h += '<div class="card"><div class="card-h"><b>轮转模式</b></div>' +
+    '<div class="seg">' +
+    '<div class="seg-i' + (setupState.mode === 'doubles' ? ' on' : '') + '" data-act="mode" data-v="doubles">双打轮转（4 人起）</div>' +
+    '<div class="seg-i' + (setupState.mode === 'singles' ? ' on' : '') + '" data-act="mode" data-v="singles">单打轮转（2 人起）</div>' +
+    '</div>' +
+    '<div class="field"><span>赛制</span>' +
+    '<div class="chips-inline">' +
+    '<span class="chip' + (setupState.points === '15' ? ' on' : '') + '" data-act="points" data-v="15">15 分制</span>' +
+    '<span class="chip' + (setupState.points === '21' ? ' on' : '') + '" data-act="points" data-v="21">21 分制</span>' +
+    '</div></div></div>';
+
+  h += '<div class="card"><div class="card-h"><b>对阵档位</b></div>' +
+    '<div class="seg">' +
+    ['balanced|均衡', 'high|先打强局', 'low|先打弱局'].map(function (x) {
+      var v = x.split('|')[0], t = x.split('|')[1];
+      return '<div class="seg-i' + (setupState.vsMode === v ? ' on' : '') + '" data-act="vs" data-v="' + v + '">' + t + '</div>';
+    }).join('') +
+    '</div><div class="sub" style="margin-top:8px">' +
+    (setupState.vsMode === 'high' ? '高胜率的人尽量凑同一局先打' : setupState.vsMode === 'low' ? '低胜率的人尽量凑同一局先打' : '只要求同局两队胜率累加接近') +
+    ' · 人人仍按上場次数公平轮转</div></div>';
+
+  h += '<div class="card">' +
+    '<div class="field"><span>同时开几片场地</span><div class="stepper">' +
+    '<button data-act="courts" data-d="-1">−</button><b>' + setupState.courts + '</b><button data-act="courts" data-d="1">+</button></div></div>' +
+    '<div class="field"><span>总排几局</span><div class="stepper">' +
+    '<button data-act="matches" data-d="-2">−</button><b>' + setupState.matches + '</b><button data-act="matches" data-d="2">+</button></div></div>' +
+    '<div class="sub">' + selCount() + ' 人上场 · 每人约 ' + perApp() + ' 局</div></div>';
+
+  h += '<div class="card"><div class="card-h"><b>上场球友</b><span class="sub">括号里是当前胜率</span></div>' +
+    '<div class="quickadd"><input id="newName" class="inp" placeholder="直接输入姓名加入（不要求微信名）">' +
+    '<span class="sex" data-act="newGender">' + (setupState.newFemale ? '女' : '男') + '</span>' +
+    '<button class="btn primary sm" data-act="quickAdd">加入</button></div>' +
+    '<div class="mgrid">' +
+    members.map(function (m) {
+      return '<div class="mitem' + (m.selected ? ' on' : '') + '" data-act="toggle" data-id="' + m.id + '">' +
+        '<div class="mname">' + esc(m.name) + '<i>' + m.pctText + '</i></div>' +
+        '<div class="mtag' + (m.female ? ' fem' : '') + '">' + (m.female ? '女' : '男') + '</div></div>';
+    }).join('') +
+    '</div>' +
+    (members.length ? '<div class="hint">不想要的人再点一下取消</div>'
+      : '<div class="empty">还没有成员，先在上面输入姓名加人' +
+        (isWeChat() ? '<br><span style="color:#c00">微信里如果成员突然消失，多半是 webview 换了存储：到「成员 → 存储诊断」看一眼，或让有数据的人把「生成数据链接」发给你。</span>' : '') +
+        '</div>') +
+    '</div>';
+
+  h += '<div class="card"><div class="card-h"><b>本场名称</b></div>' +
+    '<input class="inp" id="titleInp" value="' + esc(setupState.title) + '" placeholder="留空自动生成，例如 周三晚 8 人转">' +
+    '<div class="sub" style="margin-top:8px">日期：' + store.todayStr() + '</div></div>';
+
+  h += '<div class="pad"></div><div class="bottombar"><button class="btn primary wide" data-act="generate">生成排阵并开始计分</button></div>';
+  return h;
+}
+
+function renderSession(id) {
+  var d = db();
+  var s = store.getSession(d, id);
+  if (!s) return '<div class="card">这場比赛不存在或已删除</div>';
+  var map = store.memberMap(d);
+  var done = (s.matches || []).filter(function (m) { return stats.isRecorded(m); }).length;
+
+  var h = '<div class="navline"><span class="lnk" data-go="home">‹ 返回比赛</span><b>' + (s.status === '进行中' ? '计分' : '已结束') + '</b><span style="width:70px"></span></div>';
+  h += '<div class="card"><div class="card-h"><b>' + esc(s.title) + '</b><span class="pill' + (s.status === '进行中' ? ' red' : '') + '">' + esc(s.status) + '</span></div>' +
+    '<div class="sub">' + esc(s.date) + ' · ' + (s.points || '15') + ' 分制 · ' + (s.mode === 'singles' ? '单打' : '双打') + ' · ' +
+    (s.vsMode === 'high' ? '先打强局' : s.vsMode === 'low' ? '先打弱局' : '均衡') + ' · 已记 ' + done + '/' + (s.matches || []).length + ' 局</div>' +
+    '<div class="chips">' + (s.players || []).map(function (pid) {
+      var mm = map[pid] || { name: '?' };
+      return '<span class="tag' + (mm.gender === 'F' ? ' fem' : '') + '">' + esc(mm.name) + '</span>';
+    }).join('') + '</div>' +
+    '<div class="hint">点比分就能改，改完自动保存</div></div>';
+
+  h += '<div class="card"><div class="list">';
+  (s.matches || []).forEach(function (m, i) {
+    var rec = stats.isRecorded(m);
+    h += '<div class="match' + (rec ? ' rec' : '') + '">' +
+      '<div class="mno">第' + (i + 1) + '局</div>' +
+      '<div class="teams">' +
+      '<div class="team">' + m.t1.map(function (pid) {
+        var mm = map[pid] || { name: '?' };
+        return '<span class="tag' + (mm.gender === 'F' ? ' fem' : '') + '">' + esc(mm.name) + '</span>';
+      }).join('') + '</div>' +
+      '<div class="score" data-act="score" data-i="' + i + '">' +
+      '<b>' + Number(m.s1) + '</b><span>vs</span><b>' + Number(m.s2) + '</b></div>' +
+      '<div class="team right">' + m.t2.map(function (pid) {
+        var mm = map[pid] || { name: '?' };
+        return '<span class="tag' + (mm.gender === 'F' ? ' fem' : '') + '">' + esc(mm.name) + '</span>';
+      }).join('') + '</div>' +
+      '</div></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="pad"></div><div class="bottombar">' +
+    '<button class="btn ghost" data-act="moreSession" data-id="' + s.id + '">更多</button>' +
+    (s.status === '进行中' ? '<button class="btn ghost" data-act="addPlayer" data-id="' + s.id + '">加人</button>' +
+      '<button class="btn primary" data-act="finish" data-id="' + s.id + '">结束比赛</button>' :
+      '<button class="btn primary" data-act="reopen" data-id="' + s.id + '">重新开始计分</button>') +
+    '</div>';
+  return h;
+}
+
+function renderRank() {
+  var d = db();
+  var st = stats.compute(d.sessions, d.members);
+  var rows = st.rank.map(function (r, i) {
+    var m = d.members.filter(function (x) { return x.id === r.id; })[0] || { name: '?' };
+    return '<tr class="' + (i < 3 ? 'top' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(m.name) +
+      (m.gender === 'F' ? '<i class="fem-i">女</i>' : '') + '</td><td><b>' + fmtPct(r.pct) + '</b></td>' +
+      '<td>' + r.wins + ':' + (r.games - r.wins) + '</td><td>' + r.games + '</td></tr>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><b>群内排行</b><span class="sub">共 ' + st.totalMatches + ' 局 · 只算已结束比赛</span></div>' +
+    '<table class="rk"><thead><tr><th>名次</th><th>球友</th><th>胜率</th><th>胜:负</th><th>场次</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="5" class="empty">还没有数据</td></tr>') + '</tbody></table></div>';
+}
+
+function renderMembers() {
+  var d = db();
+  var st = stats.compute(d.sessions, d.members);
+  var h = '';
+  h += '<div class="card"><div class="card-h"><b>群成员（管理员维护）</b><span class="sub">' + d.members.length + ' 人 · 初始 50%</span></div>' +
+    '<div class="quickadd"><input id="mName" class="inp" placeholder="输入姓名加入，支持 @ 开头">' +
+    '<button class="btn primary sm" data-act="addMember">加入</button></div>' +
+    '<div class="hint">这是群级名单，跨活动保留；性别点标签切换（影响让分）</div>' +
+    '<div class="mlist">' +
+    d.members.map(function (m) {
+      var q = st.byId[m.id] || { pct: 0.5, games: 0 };
+      return '<div class="mrow"><span class="tag' + (m.gender === 'F' ? ' fem' : '') + '" data-act="gender" data-id="' + m.id + '">' + esc(m.name) + '</span>' +
+        '<span class="grow sub">' + fmtPct(q.pct) + ' · ' + q.games + ' 场</span>' +
+        '<span class="lnk" data-act="rename" data-id="' + m.id + '">改名</span>' +
+        '<span class="lnk red" data-act="del" data-id="' + m.id + '">删除</span></div>';
+    }).join('') +
+    '</div></div>';
+
+  h += '<div class="card"><div class="card-h"><b>数据存在哪 · 备份</b></div>' +
+    '<div class="sub">历史战绩全部存在这台设备的浏览器里（localStorage），键名：</div>' +
+    '<div class="code">' + esc(store.KEY_PREFIX + store.currentGroupId()) + '</div>' +
+    '<div class="sub" style="margin-top:6px">群列表在 <b>' + esc(store.REG_KEY) + '</b>；换手机、清缓存、换浏览器都不会自动跟过去，请定期导出备份。</div>' +
+    '<div class="sub" style="margin-top:8px;color:#07c160">' + bakLine() + '</div>' +
+    snapHtml() +
+    '<div class="btns">' +
+    '<button class="btn ghost" data-act="exportData">下载备份</button>' +
+    '<button class="btn ghost" data-act="importData">选文件导入</button>' +
+    '<button class="btn ghost" data-act="copyBackup">复制备份</button>' +
+    '<button class="btn ghost" data-act="pasteBackup">粘贴恢复</button>' +
+    '<button class="btn ghost" data-act="restoreBak">从自动备份恢复</button>' +
+    '<button class="btn ghost" data-act="shareLink">生成数据链接</button>' +
+    '<button class="btn ghost" data-act="diagInfo">存储诊断</button>' +
+    '<button class="btn ghost" data-act="clearData">清空本群</button>' +
+    '</div>' +
+    '<input type="file" id="bakFile" accept=".json,application/json" style="display:none"></div>';
+
+  h += '<div class="card"><div class="card-h"><b>批量导入</b></div>' +
+    '<div class="btns">' +
+    '<button class="btn ghost" data-go="import">粘贴群接龙导入</button>' +
+    '<button class="btn ghost" data-go="scores">粘贴历史比分导入</button>' +
+    '</div>' +
+    '<div class="sub" style="margin-top:10px">也可以直接在“轮转”页输入姓名加人</div></div>';
+  return h;
+}
+
+function renderImport(kind) {
+  var isScore = kind === 'scores';
+  return '<div class="card"><div class="card-h"><b>' + (isScore ? '粘贴历史比分' : '粘贴群接龙') + '</b>' +
+    '<span class="lnk" data-go="members">返回</span></div>' +
+    '<div class="sub">' + (isScore
+      ? '每行一局：<br>张伟/李强 15:10 王磊/赵敏<br>张伟、李强 vs 王磊、赵敏 15-10<br>名字用 / 、 , + 分隔，比分用 : 或 -'
+      : '把群里的接龙整段粘进来，序号、性别括号、+1、水平分都能认') + '</div>' +
+    '<textarea id="impText" class="ta" placeholder="' + (isScore ? '张伟/李强 15:10 王磊/赵敏' : '1. 张伟 男 4.0\n2. 李强 +1\n3. 王敏(女)') + '"></textarea>' +
+    '<div class="btns"><button class="btn primary" data-act="doImport" data-kind="' + (isScore ? 'score' : 'roster') + '">识别并导入</button>' +
+    '<button class="btn ghost" data-act="ocrPick">图片识别（实验）</button></div>' +
+    '<input type="file" id="ocrFile" accept="image/*" style="display:none">' +
+    '<div class="hint" id="ocrHint">' + (isWeChat()
+      ? '微信里打不开"选择图片"（受限），请点右上角「在浏览器打开」，或直接粘贴文字/接龙导入。'
+      : '选图后会在本机识别（首次需联网下载约 6MB 识别引擎，慢且表格截图准确率一般，识别完请核对）') + '</div>' +
+    '<div class="sub" id="impPrev"></div></div>';
+}
+
+function renderGroups() {
+  return renderHome();
+}
+
+/* ---------- setup 状态 ---------- */
+var setupState = {
+  mode: 'doubles', points: '15', courts: 2, matches: 8,
+  vsMode: 'balanced', selected: [], newFemale: false, title: ''
+};
+function selCount() { return setupState.selected.length; }
+function perApp() {
+  var n = selCount();
+  if (!n) return 0;
+  var per = setupState.mode === 'doubles' ? 4 : 2;
+  return Math.round(setupState.matches * per / n * 10) / 10;
+}
+function initSetup(d) {
+  if (!setupState.selected.length) {
+    setupState.selected = d.members.map(function (m) { return m.id; });
+  }
+  setupState.selected = setupState.selected.filter(function (id) {
+    return d.members.some(function (m) { return m.id === id; });
+  });
+}
+
+/* ---------- 渲染入口 ---------- */
+function render() {
+  var d = db();
+  initSetup(d);
+  var body = '';
+  if (route.name === 'home' || route.name === 'groups') body = renderHome();
+  else if (route.name === 'setup') body = renderSetup();
+  else if (route.name === 'session') body = renderSession(route.id);
+  else if (route.name === 'rank') body = renderRank();
+  else if (route.name === 'members') body = renderMembers();
+  else if (route.name === 'import' || route.name === 'scores') body = renderImport(route.name);
+
+  var withBar = route.name === 'setup' || route.name === 'session';
+  var navHtml = withBar ? '' : '<nav class="tabs">' + tabs.map(function (t) {
+    return '<div class="tab' + (route.name === t.id ? ' on' : '') + '" data-go="' + t.id + '">' + t.label + '</div>';
+  }).join('') + '</nav>';
+  root.innerHTML = '<div class="wrap' + (withBar ? ' wrap-bar' : '') + '">' + body + '</div>' + navHtml;
+  bindNav();
+}
+
+function bindNav() {
+  // 事件统一用委托，在 document 上绑一次
+}
+
+/* ---------- 交互 ---------- */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-go],[data-act]') : null;
+  if (!el) return;
+  var d = db();
+  var go = el.getAttribute('data-go'), act = el.getAttribute('data-act');
+
+  if (go) {
+    if (go === 'session') { route = { name: 'session', id: el.getAttribute('data-id') }; }
+    else route = { name: go, id: '' };
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  switch (act) {
+    case 'addGroup':
+      dialog({ title: '新建活动群', input: true, placeholder: '例如：羽你同行周五场', onOk: function (v) {
+        if (!v) return;
+        store.newGroup(v);
+        setupState.selected = [];
+        toast('已新建并切过去');
+        render();
+      } });
+      break;
+    case 'switchGroup':
+      store.useGroup(el.getAttribute('data-id'));
+      setupState.selected = [];
+      route = { name: 'home', id: '' };
+      toast('已切到「' + db().group.name + '」');
+      render();
+      break;
+    case 'renameGroup': {
+      var gid = el.getAttribute('data-id');
+      var name = (store.listGroups().filter(function (x) { return x.id === gid; })[0] || {}).name;
+      dialog({ title: '群名称', input: true, value: name, onOk: function (v) {
+        if (!v) return;
+        var cur = store.currentGroupId();
+        var gdb = (cur === gid) ? db() : store.useGroup(gid);
+        gdb.group.name = v;
+        store.save(gdb);
+        if (cur !== gid) store.useGroup(cur);
+        render();
+      } });
+      break;
+    }
+    case 'delGroup': {
+      var did = el.getAttribute('data-id');
+      var nm = (store.listGroups().filter(function (x) { return x.id === did; })[0] || {}).name;
+      dialog({ title: '删除「' + nm + '」？', text: '只删本机本地数据，云端文档不受影响', okText: '删除', onOk: function () {
+        store.removeGroup(did); setupState.selected = []; render();
+      } });
+      break;
+    }
+    /* ---- setup ---- */
+    case 'mode':
+      setupState.mode = el.getAttribute('data-v');
+      setupState.selected = d.members.map(function (m) { return m.id; });
+      setupState.matches = Math.max(setupState.matches, 4);
+      break;
+    case 'points':
+      setupState.points = el.getAttribute('data-v'); break;
+    case 'vs':
+      setupState.vsMode = el.getAttribute('data-v'); break;
+    case 'courts':
+      setupState.courts = Math.max(1, setupState.courts + Number(el.getAttribute('data-d')));
+      break;
+    case 'matches':
+      setupState.matches = Math.max(2, setupState.matches + Number(el.getAttribute('data-d')));
+      break;
+    case 'newGender':
+      setupState.newFemale = !setupState.newFemale; break;
+    case 'quickAdd': {
+      var inp = document.getElementById('newName');
+      var nmv = (inp.value || '').trim();
+      if (!nmv) { toast('先输入姓名'); return; }
+      var added = store.addMembers(db(), [{ name: nmv, gender: setupState.newFemale ? 'F' : 'M' }]);
+      if (added.length) setupState.selected.push(added[0].id);
+      else {
+        var ex = db().members.filter(function (m) { return m.name === nmv; })[0];
+        if (ex && setupState.selected.indexOf(ex.id) < 0) setupState.selected.push(ex.id);
+      }
+      inp.value = '';
+      break;
+    }
+    case 'toggle': {
+      var tid = el.getAttribute('data-id');
+      var k = setupState.selected.indexOf(tid);
+      if (k >= 0) setupState.selected.splice(k, 1); else setupState.selected.push(tid);
+      break;
+    }
+    case 'generate': {
+      var players = d.members.filter(function (m) { return setupState.selected.indexOf(m.id) >= 0; });
+      var per = setupState.mode === 'doubles' ? 4 : 2;
+      if (players.length < per) { toast(per === 4 ? '双打至少 4 人' : '单打至少 2 人'); return; }
+      var st = stats.compute(d.sessions, d.members);
+      var ps = players.map(function (m) {
+        var q = st.byId[m.id] || { wins: 0, games: 0 };
+        return { id: m.id, name: m.name, gender: m.gender, wins: q.wins, games: q.games };
+      });
+      var res = MATCH.generate({
+        mode: setupState.mode, courts: setupState.courts,
+        matches: setupState.matches, players: ps, vsMode: setupState.vsMode
+      });
+      if (!res || res.error || !res.rounds.length) { toast((res && res.error) || '排阵失败'); return; }
+      var ms = [];
+      res.rounds.forEach(function (rd) { rd.matches.forEach(function (m) { ms.push({ t1: m.t1, t2: m.t2 }); }); });
+      var title = (document.getElementById('titleInp') || {}).value || '';
+      var s = store.createSession(d, {
+        title: (title || '').trim() || autoTitle(players.length),
+        date: store.todayStr(), mode: setupState.mode, points: setupState.points,
+        courts: setupState.courts, vsMode: setupState.vsMode,
+        players: players.map(function (m) { return m.id; }), matches: ms
+      });
+      route = { name: 'session', id: s.id };
+      render();
+      break;
+    }
+    /* ---- session ---- */
+    case 'score': {
+      var idx = Number(el.getAttribute('data-i'));
+      var sid = route.id;
+      var ss = store.getSession(db(), sid);
+      var mm2 = ss.matches[idx];
+      dialog({
+        title: '第 ' + (idx + 1) + ' 局比分', text: '两边各填一个分数，例如 15 和 10（0 表示还没打完）',
+        input: true, value: String(mm2.s1) + ' ' + String(mm2.s2),
+        onOk: function (v) {
+          var nums = (v || '').split(/[^0-9]+/).filter(function (x) { return x !== ''; });
+          if (!nums.length) return;
+          var s1 = Number(nums[0] || 0), s2 = Number(nums[1] || 0);
+          var dcur = db();
+          var s3 = store.getSession(dcur, sid);
+          s3.matches[idx].s1 = s1;
+          s3.matches[idx].s2 = s2;
+          store.save(dcur);
+          render();
+        }
+      });
+      break;
+    }
+    case 'finish': {
+      var fdb = db();
+      store.finishSession(fdb, el.getAttribute('data-id'));
+      toast('已结束，计入排行');
+      render();
+      break;
+    }
+    case 'reopen':
+      store.reopenSession(db(), el.getAttribute('data-id'));
+      render();
+      break;
+    case 'moreSession': {
+      var sid2 = el.getAttribute('data-id');
+      var sMenu = store.getSession(db(), sid2);
+      dialog({
+        title: '更多操作',
+        select: [
+          { v: 'rename', t: '改比赛名称' },
+          { v: 'vs', t: '切换对阵档位（可重排剩余局）' },
+          { v: 'del', t: '删除这场比赛' }
+        ],
+        okText: '下一步',
+        onOk: function (v) {
+          if (v === 'rename') {
+            dialog({ title: '比赛名称', input: true, value: sMenu.title, onOk: function (nv) {
+              if (!nv) return;
+              var dq = db(); store.getSession(dq, sid2).title = nv; store.save(dq); render();
+            } });
+          } else if (v === 'vs') {
+            dialog({
+              title: '对阵档位',
+              select: [
+                { v: 'balanced', t: '均衡（两队胜率接近）' },
+                { v: 'high', t: '先打强局（强强对话优先）' },
+                { v: 'low', t: '先打弱局（弱弱对话优先）' }
+              ],
+              value: sMenu.vsMode || 'balanced',
+              okText: '切换',
+              onOk: function (vm) {
+                var dv = db(); store.getSession(dv, sid2).vsMode = vm; store.save(dv);
+                var rest = (store.getSession(db(), sid2).matches || []).filter(function (m) { return !stats.isRecorded(m); }).length;
+                if (rest > 0) {
+                  dialog({ title: '重排剩余 ' + rest + ' 局？', text: '已完成的局保持原样', okText: '重排', cancelText: '先不重排',
+                    onOk: function () { rebuild(sid2); } });
+                }
+                render();
+              }
+            });
+          } else if (v === 'del') {
+            dialog({ title: '删除这场比赛？', text: '比分会一起删掉，且会从排行里扣掉', okText: '删除', onOk: function () {
+              var dd = db(); store.deleteSession(dd, sid2); route = { name: 'home', id: '' }; render();
+            } });
+          }
+        }
+      });
+      break;
+    }
+    case 'addPlayer': {
+      var sdb = db();
+      var sid3 = el.getAttribute('data-id');
+      var s0 = store.getSession(sdb, sid3);
+      var inPlay = {};
+      (s0.players || []).forEach(function (x) { inPlay[x] = 1; });
+      var cands = sdb.members.filter(function (m) { return !inPlay[m.id]; });
+      var names = cands.map(function (m) { return m.name; });
+      dialog({
+        title: '本场加人',
+        text: names.length ? '选一个人加入：' + names.join('、') + '\n（也可以直接输入新姓名，会同时进群名单）' : '名单里没人了，直接输入新姓名',
+        input: true, placeholder: '姓名，或上面列表里的人',
+        onOk: function (v) {
+          if (!v) return;
+          var x = cands.filter(function (m) { return m.name === v; })[0];
+          var pid;
+          if (x) pid = x.id;
+          else {
+            var added = store.addMembers(db(), [{ name: v, gender: 'M' }]);
+            pid = added.length ? added[0].id : (db().members.filter(function (m) { return m.name === v; })[0] || {}).id;
+          }
+          if (!pid) return;
+          var d2 = db();
+          var s2 = store.getSession(d2, sid3);
+          if ((s2.players || []).indexOf(pid) < 0) s2.players.push(pid);
+          store.save(d2);
+          var rec = (s2.matches || []).filter(function (m) { return stats.isRecorded(m); }).length;
+          var rest = (s2.matches || []).length - rec;
+          if (rest <= 0) { toast('这场的局已经记完'); render(); return; }
+          dialog({
+            title: '按胜率重排？', text: '已完成 ' + rec + ' 局保持原样，剩余 ' + rest + ' 局按最新胜率重新配对',
+            okText: '重排', cancelText: '先不重排',
+            onOk: function () { rebuild(sid3); }
+          });
+          render();
+        }
+      });
+      break;
+    }
+    /* ---- members ---- */
+    case 'addMember': {
+      var mi = document.getElementById('mName');
+      var mn = ((mi.value || '').replace(/^@/, '')).trim();
+      if (!mn) { toast('输入姓名'); return; }
+      store.addMembers(db(), [{ name: mn, gender: 'M' }]);
+      mi.value = '';
+      break;
+    }
+    case 'gender':
+      store.toggleGender(db(), el.getAttribute('data-id')); break;
+    case 'rename': {
+      var rid = el.getAttribute('data-id');
+      var cur = (db().members.filter(function (m) { return m.id === rid; })[0] || {}).name;
+      dialog({ title: '改名', input: true, value: cur, onOk: function (v) {
+        if (v) { store.renameMember(db(), rid, v); render(); }
+      } });
+      break;
+    }
+    case 'del': {
+      var did2 = el.getAttribute('data-id');
+      var nm2 = (db().members.filter(function (m) { return m.id === did2; })[0] || {}).name;
+      dialog({ title: '删除 ' + nm2 + '？', text: '历史比赛里他的名字会显示为“已删除的人”，战绩仍保留', okText: '删除', onOk: function () {
+        store.removeMember(db(), did2); setupState.selected = []; render();
+      } });
+      break;
+    }
+    /* ---- import ---- */
+    case 'doImport': {
+      var txt = (document.getElementById('impText') || {}).value || '';
+      if (!txt.trim()) { toast('先粘贴内容'); return; }
+      if (el.getAttribute('data-kind') === 'score') importScores(txt);
+      else importRoster(txt);
+      break;
+    }
+    case 'ocrPick': {
+      if (isWeChat()) {
+        dialog({
+          title: '微信里选不了图片',
+          text: '微信内置浏览器不支持选择本地文件。\n请点右上角「···」→「在浏览器打开」后再试；\n或者直接用「粘贴」导入（接龙/比分文本最准）。',
+          okText: '知道了'
+        });
+        break;
+      }
+      var f = document.getElementById('ocrFile');
+      if (!f) break;
+      f.value = '';
+      f.click();
+      break;
+    }
+    case 'exportData': {
+      var dExp = db();
+      if (!dExp.members.length) { toast('还没有数据可备份'); break; }
+      var blob = new Blob([backup.makePayload(dExp)], { type: 'text/plain' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '逻芯备份-' + (dExp.group.name || '群') + '-' + store.todayStr() + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+      toast('已下载备份（约 ' + Math.round(blob.size / 1024) + 'KB）');
+      break;
+    }
+    case 'copyBackup': {
+      var dC = db();
+      if (!dC.members.length) { toast('还没有数据可备份'); break; }
+      var txtB = backup.makePayload(dC);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txtB).then(function () { toast('备份已复制，可发给自己'); }, function () { toast('复制失败，用「下载备份」'); });
+      } else {
+        var ta0 = document.createElement('textarea'); ta0.value = txtB; document.body.appendChild(ta0); ta0.select();
+        try { document.execCommand('copy'); toast('备份已复制'); } catch (e) { toast('复制失败，用「下载备份」'); }
+        ta0.remove();
+      }
+      break;
+    }
+    case 'shareLink': {
+      var payload = backup.makePayload(db());
+      var url = location.href.split('#')[0] + '#bak=' + encodeURIComponent(payload);
+      if (url.length > 20000) { toast('数据太大，链接装不下，请用「下载备份」'); break; }
+      dialog({
+        title: '数据链接（微信里最稳）',
+        text: '这条链接自带本群全部数据。发到"文件传输助手"，以后用微信打开它，数据就回来了。\n长度 ' + url.length + ' 字符，' +
+          (url.length > 8000 ? '偏长，部分聊天软件会截断，建议改用 download 备份。' : '正常。'),
+        okText: '复制链接', cancelText: '关闭',
+        onOk: function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('链接已复制，发给自己'); }, function () { toast('复制失败'); });
+          else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast('已复制'); } catch (e) { toast('复制失败'); } t.remove(); }
+        }
+      });
+      break;
+    }
+    case 'diagInfo': {
+      var g = store.diag ? store.diag() : null;
+      if (!g) { toast('没有诊断信息'); break; }
+      dialog({
+        title: '存储诊断',
+        text: '可写入：' + (g.ok ? '是' : '否') + '\n当前键：' + g.key + '\n本群数据：' + g.bytes + ' 字符\n历史快照：' + g.snap + ' 份\n' +
+          '来源 ' + (location.origin || 'file://') + '\n入口 ' + location.href.slice(0, 90) + '\n' +
+          (g.limitKB ? '占用：' + g.sizeKB + 'KB / ' + g.limitKB + 'KB，共 ' + g.keys + ' 个键\n' : '') +
+          (g.err ? '最近错误：' + g.err : '最近错误：无'),
+        okText: '知道了'
+      });
+      break;
+    }
+    case 'snapOne': {
+      var idx = Number(node.getAttribute('data-idx'));
+      var list0 = store.snapList ? store.snapList() : [];
+      var it0 = list0[idx];
+      if (!it0) { toast('这份快照不见了'); break; }
+      dialog({
+        title: '恢复到历史快照',
+        text: (it0.members || 0) + ' 人 / ' + (it0.sessions || 0) + ' 场，' + new Date(it0.at).toLocaleString() + '。\n会覆盖本群当前数据。',
+        okText: '恢复', cancelText: '取消',
+        onOk: function () {
+          var d = store.restoreSnap(idx);
+          if (!d) { toast('恢复失败'); return; }
+          setupState.selected = [];
+          route = { name: 'home', id: '' };
+          render();
+          toast('已恢复 ' + d.members.length + ' 人');
+        }
+      });
+      break;
+    }
+    case 'restoreBak': {
+      var info2 = store.bakInfo();
+      if (!info2 || !info2.members) { toast('这台设备上没有自动备份'); break; }
+      dialog({
+        title: '恢复到自动备份',
+        text: info2.members + ' 人 / ' + info2.sessions + ' 场，备份时间 ' + (info2.at ? new Date(info2.at).toLocaleString() : '未知') + '。\n会覆盖本群当前数据。',
+        okText: '恢复', cancelText: '取消',
+        onOk: function () {
+          var d = store.restoreBak();
+          if (!d) { toast('恢复失败'); return; }
+          route = { name: 'home', id: '' };
+          render();
+          toast('已从自动备份恢复 ' + d.members.length + ' 人');
+        }
+      });
+      break;
+    }
+    case 'pasteBackup': {
+      dialog({
+        title: '粘贴备份', textarea: true, placeholder: '把备份文本（LXR-BAK1: 开头）贴进来\n多个人发来的可以一次全贴，会一起合并',
+        okText: '覆盖恢复', cancelText: '取消', onOk: function (v) {
+          var many = splitPayloads(v).map(function (x) { return backup.parsePayload(x); }).filter(Boolean);
+          if (!many.length) { toast('这段文本不是备份'); return; }
+          if (many.length > 1) { // 多段：逐段合并，只做合并不做覆盖
+            var d1 = db(); var rep0 = { members: 0, sessions: 0, matches: 0 };
+            many.forEach(function (inc) {
+              var r0 = backup.mergeInto(d1, inc);
+              rep0.members += r0.members; rep0.sessions += r0.sessions; rep0.matches += r0.matches;
+            });
+            store.save(d1); setupState.selected = []; route = { name: 'rank', id: '' }; render();
+            toast('合并 ' + many.length + ' 份：+' + rep0.sessions + ' 场 / +' + rep0.matches + ' 局 / +' + rep0.members + ' 人');
+            return;
+          }
+          var inc = many[0];
+          dialog({ title: '怎么处理？', text: '备份里有 ' + inc.members.length + ' 人、' + inc.sessions.length + ' 场',
+            okText: '合并进来', cancelText: '覆盖本群', onOk: function () {
+              var d = db(); var rep = backup.mergeInto(d, inc); store.save(d); setupState.selected = []; render();
+              toast('合并：+' + rep.sessions + ' 场 / +' + rep.matches + ' 局 / +' + rep.members + ' 人');
+            },
+            onCancel: function () {
+              var d2 = db(); inc.group = d2.group; inc.seeded = true; store.save(inc);
+              setupState.selected = []; route = { name: 'home', id: '' }; render(); toast('已覆盖恢复');
+            } });
+        }
+      });
+      break;
+    }
+    case 'importData': {
+      var bf = document.getElementById('bakFile');
+      bf.value = '';
+      bf.click();
+      break;
+    }
+    case 'clearData': {
+      dialog({ title: '清空本群数据？', text: '成员与所有比赛战绩都会删掉，不可恢复（建议先导出备份）', okText: '清空', onOk: function () {
+        store.resetAll();
+        setupState.selected = [];
+        render();
+        toast('已清空');
+      } });
+      break;
+    }
+  }
+  if (act !== 'score' && act !== 'addPlayer' && act !== 'moreSession') render();
+});
+
+/* 输入框内容在重绘时丢失：把输入值暂存 */
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'titleInp') setupState.title = e.target.value;
+});
+
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'ocrFile' && e.target.files && e.target.files[0]) {
+    doOcr(e.target.files[0]);
+  }
+  if (e.target.id === 'bakFile' && e.target.files && e.target.files[0]) {
+    var file = e.target.files[0];
+    var rd = new FileReader();
+    rd.onload = function () {
+      var data = backup.parsePayload(rd.result);
+      if (!data) { toast('不是有效备份文件'); return; }
+      dialog({
+        title: '导入备份',
+        text: '备份含 ' + (data.members || []).length + ' 人、' + (data.sessions || []).length + ' 场。\n「合并」只补缺失的人和局；「覆盖」整群替换。',
+        okText: '合并进来', cancelText: '覆盖本群',
+        onOk: function () {
+          var d = db(); var rep = backup.mergeInto(d, data); store.save(d);
+          setupState.selected = []; route = { name: 'rank', id: '' }; render();
+          toast('合并：+' + rep.sessions + ' 场 / +' + rep.matches + ' 局 / +' + rep.members + ' 人');
+        },
+        onCancel: function () {
+          var cur = db();
+          data.group = { id: cur.group.id, name: data.group && data.group.name ? data.group.name : cur.group.name, cloudId: cur.group.cloudId || '' };
+          data.seeded = true; store.save(data);
+          setupState.selected = []; route = { name: 'home', id: '' }; render(); toast('已覆盖恢复');
+        }
+      });
+    };
+    rd.readAsText(file);
+  }
+});
+
+function splitPayloads(text) {
+  var raw = String(text || '').trim();
+  if (!raw) return [];
+  var parts = raw.split(/LXR-BAK1:/).filter(function (x) { return x.trim(); });
+  if (!parts.length) return [raw];
+  return parts.map(function (x) { return 'LXR-BAK1:' + x.trim(); });
+}
+
+function snapHtml() {
+  var list = store.snapList ? store.snapList() : [];
+  if (!list.length) return '<div class="sub" style="margin-top:8px;color:#999">历史快照：还没有（每 12 小时最多留 1 份，保留最近 3 份）</div>';
+  var rows = list.slice().reverse().map(function (it, ri) {
+    var idx = list.length - 1 - ri;
+    var t = new Date(it.at);
+    var ds = (t.getMonth() + 1) + '/' + t.getDate() + ' ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+    return '<div class="mrow"><span class="grow sub">' + ds + ' · ' + it.members + ' 人 / ' + it.sessions + ' 场</span>' +
+      '<span class="lnk" data-act="snapOne" data-idx="' + idx + '">恢复</span></div>';
+  }).join('');
+  return '<div class="sub" style="margin-top:10px;color:#666">历史快照（每 12 小时留 1 份，最近 3 份）</div><div class="mlist">' + rows + '</div>';
+}
+
+function bakLine() {
+  var info = store.bakInfo ? store.bakInfo() : null;
+  if (!info || !info.members) return '自动备份：本机还没有（每次保存会自动留一份）';
+  var t = info.at ? new Date(info.at) : null;
+  var d = t ? (t.getMonth() + 1) + '/' + t.getDate() + ' ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) : '';
+  return '自动备份：' + info.members + ' 人 / ' + info.sessions + ' 场' + (d ? '（' + d + '）' : '') + ' · 换地址或清缓存后可从它恢复';
+}
+
+function autoTitle(n) {
+  var hm = new Date();
+  return n + '人转 · ' + (hm.getHours() < 12 ? '上午场' : hm.getHours() < 18 ? '下午场' : '晚场');
+}
+
+function importRoster(txt) {
+  var out = parse.parseAny(txt) || [];
+  if (out && out.names) out = out.names; // 兼容不同返回结构
+  var names = out.map(function (n) { return typeof n === 'string' ? n : n.name; }).filter(Boolean);
+  if (!names.length) { toast('没认出名字，检查是不是带序号的行'); return; }
+  var list = out.map(function (n) {
+    var nm = typeof n === 'string' ? n : n.name;
+    return { name: nm, gender: (n && n.gender === 'F') ? 'F' : 'M' };
+  });
+  var added = store.addMembers(db(), list);
+  toast('识别 ' + list.length + ' 人，新增 ' + added.length + ' 人');
+  route = { name: 'members', id: '' };
+  render();
+}
+
+function importScores(txt) {
+  var lines = txt.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean)
+    .filter(function (l) { return !/^逻芯比分/.test(l) && !/^#/.test(l); });
+  var parsed = [], bad = [];
+  lines.forEach(function (ln) {
+    var m = ln.match(/^(.+?)\s+(\d{1,2})\s*[:\-比]\s*(\d{1,2})\s+(.+)$/);
+    if (!m) { bad.push(ln); return; }
+    var t1 = m[1].split(/[\/、,+＋&]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var t2 = m[4].split(/[\/、,+＋&]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (t1.length !== 2 || t2.length !== 2) { bad.push(ln); return; }
+    parsed.push({ t1: t1, t2: t2, s1: Number(m[2]), s2: Number(m[3]) });
+  });
+  if (!parsed.length) { toast('一行都没认出来，检查格式'); return; }
+
+  var d = db();
+  var all = {};
+  parsed.forEach(function (p) { p.t1.concat(p.t2).forEach(function (n) { all[n] = 1; }); });
+  store.addMembers(d, Object.keys(all).map(function (n) { return { name: n, gender: 'M' }; }));
+  d = db();
+  var map = {};
+  d.members.forEach(function (m) { map[m.name] = m.id; });
+
+  var matches = parsed.map(function (p) {
+    return {
+      id: store.uid('r'),
+      t1: p.t1.map(function (n) { return map[n]; }),
+      t2: p.t2.map(function (n) { return map[n]; }),
+      h1: 0, h2: 0, s1: p.s1, s2: p.s2
+    };
+  });
+  var pl = {};
+  matches.forEach(function (m) { m.t1.concat(m.t2).forEach(function (x) { pl[x] = 1; }); });
+
+  d.sessions.unshift({
+    id: store.uid('s'), title: '导入历史 ' + matches.length + ' 局', date: store.todayStr(),
+    mode: 'doubles', points: '15', status: '已结束', courts: 1, vsMode: 'balanced',
+    players: Object.keys(pl), matches: matches, createdAt: Date.now(), endedAt: Date.now()
+  });
+  store.save(d);
+  toast('已导入 ' + matches.length + ' 局' + (bad.length ? '，' + bad.length + ' 行没认出来' : ''));
+  route = { name: 'rank', id: '' };
+  render();
+}
+
+function rebuild(sid) {
+  var d = db();
+  var s = store.getSession(d, sid);
+  var map = store.memberMap(d);
+  var st = stats.compute(d.sessions, d.members);
+  var per = s.mode === 'singles' ? 2 : 4;
+  var players = (s.players || []).map(function (id) {
+    var m = map[id] || { name: '球友', gender: 'M' };
+    var q = st.byId[id] || { wins: 0, games: 0 };
+    return { id: id, name: m.name, gender: m.gender, wins: q.wins, games: q.games };
+  });
+  var recList = (s.matches || []).filter(function (m) { return stats.isRecorded(m); });
+  var rest = (s.matches || []).length - recList.length;
+  if (rest <= 0) return;
+  var courts = Math.max(1, Math.min(s.courts || 1, Math.floor(players.length / per)));
+  var res = MATCH.generate({ mode: s.mode, courts: courts, matches: rest, players: players, vsMode: s.vsMode });
+  if (!res || res.error) { toast('重排失败'); return; }
+  var fresh = [];
+  res.rounds.forEach(function (rd) {
+    rd.matches.forEach(function (m) {
+      var hc = H.compute(s.points, m.t1, m.t2, map);
+      fresh.push({ id: store.uid('r'), t1: m.t1, t2: m.t2, h1: hc.a, h2: hc.b, s1: hc.a, s2: hc.b });
+    });
+  });
+  s.matches = recList.concat(fresh);
+  store.save(d);
+  render();
+  toast('已重排剩余 ' + fresh.length + ' 局');
+}
+
+/* 图片识别（实验）：图片 → 文本填进粘贴框
+ * 说明：识别引擎是 tesseract.js，要联网从 CDN 下载；国内网络/jsdelivr 抽风时自动换源。
+ * 微信内置浏览器不支持 <input type=file>，这里直接引导去外部浏览器。
+ */
+function isWeChat() {
+  return /MicroMessenger/i.test(navigator.userAgent || '');
+}
+
+var OCR_CDN = [
+  'https://cdn.jsdelivr.net/npm/tesseract.js@4.1.4/dist/tesseract.min.js',
+  'https://unpkg.com/tesseract.js@4.1.4/dist/tesseract.min.js',
+  'https://cdn.jsdelivr.net/npm/tesseract.js@2.1.5/dist/tesseract.min.js'
+];
+
+function loadEngine(idx) {
+  return new Promise(function (resolve, reject) {
+    if (window.Tesseract) return resolve(true);
+    if (idx >= OCR_CDN.length) return reject(new Error('engine'));
+    var sc = document.createElement('script');
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return; done = true; sc.onload = sc.onerror = null; reject(new Error('timeout'));
+    }, 9000);
+    sc.src = OCR_CDN[idx];
+    sc.onload = function () { if (done) return; done = true; clearTimeout(timer); resolve(true); };
+    sc.onerror = function () { if (done) return; done = true; clearTimeout(timer); reject(new Error('load')); };
+    document.body.appendChild(sc);
+  }).catch(function () {
+    return loadEngine(idx + 1);
+  });
+}
+
+/** 预处理：灰度 + 提对比 + 小图放大（截图直接喂进去准确率更差） */
+function prepImage(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var scale = img.width < 900 ? 2 : 1;
+        var w = Math.min(1800, Math.round(img.width * scale));
+        var h = Math.round(img.height * (w / img.width));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var data = ctx.getImageData(0, 0, w, h);
+        var px = data.data;
+        for (var i = 0; i < px.length; i += 4) {
+          var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          g = g > 160 ? 255 : (g < 100 ? 0 : g);
+          px[i] = px[i + 1] = px[i + 2] = g;
+        }
+        ctx.putImageData(data, 0, 0);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/png'));
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+
+function setHint(t) {
+  var hint = document.getElementById('ocrHint');
+  if (hint) hint.textContent = t;
+}
+
+function doOcr(file) {
+  if (isWeChat()) {
+    dialog({ title: '微信里不支持选图', text: '请「在浏览器打开」后再试，或直接粘贴文本。', okText: '知道了' });
+    return;
+  }
+  if (!file) return;
+  if (!/image\//.test(file.type || '')) { setHint('请选择图片文件'); return; }
+  setHint('正在加载识别引擎（首次约 6MB，需联网）…');
+  loadEngine(0).then(function () {
+    return prepImage(file);
+  }).then(function (dataUrl) {
+    setHint('识别中…（表格截图准确率一般，识别完请核对）');
+    return Tesseract.recognize(dataUrl, 'chi_sim+eng', {
+      workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@4.1.4/dist/worker.min.js',
+      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@4.0.2/',
+      langPath: 'https://tessdata.projectnaptha.com/4.0.0',
+      logger: function (m) {
+        if (m && m.status === 'recognizing text' && m.progress) {
+          setHint('识别中… ' + Math.round(m.progress * 100) + '%');
+        }
+      }
+    });
+  }).then(function (r) {
+    var text = ((r && r.data && r.data.text) || '').trim();
+    var ta = document.getElementById('impText');
+    if (ta) ta.value = text;
+    setHint(text
+      ? '识别完成，已填进上面的框。请核对姓名与比分后再点「识别并导入」'
+      : '没识别出文字，换个清晰点的截图，或直接用粘贴');
+  }).catch(function (e) {
+    var msg = e && e.message === 'engine'
+      ? '识别引擎下载失败（网络拦截了 CDN），请改用粘贴文本导入'
+      : (e && e.message === 'image' ? '这张图读不出来（换 png/jpg 试试）' : '识别失败，请改用粘贴文本');
+    setHint(msg);
+  });
+}
+
+/* 供本地自测 */
+window.__lxOcr = { prep: prepImage, run: doOcr, load: loadEngine };
+
+/* 启动 */
+var storageOK = (function () {
+  try { localStorage.setItem('__lxlx_t', '1'); localStorage.removeItem('__lxlx_t'); return true; }
+  catch (e) { return false; }
+})();
+
+store.load();
+try { store.snapshot && store.snapshot(store.load()); } catch (e) {}
+
+// 用"数据链接"打开：#bak=... 自带整群数据
+(function () {
+  var h = location.hash || '';
+  var i = h.indexOf('bak=');
+  if (i < 0) return;
+  var raw = '';
+  try { raw = decodeURIComponent(h.slice(i + 4)); } catch (e) { return; }
+  var inc = backup.parsePayload(raw);
+  if (!inc) return;
+  history.replaceState ? history.replaceState(null, '', location.pathname + location.search) : 0;
+  var base0 = store.load();
+  if (!base0.members.length) { // 本机是空的 → 直接恢复，不用点
+    var rep = backup.mergeInto(base0, inc);
+    store.save(base0);
+    setTimeout(function () { toast('已从链接恢复：' + base0.members.length + ' 人 / ' + rep.sessions + ' 场'); route = { name: 'home', id: '' }; render(); }, 0);
+    return;
+  }
+  dialog({
+    title: '链接里带着数据',
+    text: '含 ' + (inc.members || []).length + ' 人、' + (inc.sessions || []).length + ' 场。\n合并：只补缺失的；覆盖：整群替换。',
+    okText: '合并进来', cancelText: '覆盖本群',
+    onOk: function () {
+      var d = db(); var rep = backup.mergeInto(d, inc); store.save(d); setupState.selected = []; route = { name: 'home', id: '' }; render();
+      toast('合并：+' + rep.sessions + ' 场 / +' + rep.matches + ' 局 / +' + rep.members + ' 人');
+    },
+    onCancel: function () {
+      var cur = db(); inc.group = { id: cur.group.id, name: (inc.group && inc.group.name) || cur.group.name, cloudId: cur.group.cloudId || '' };
+      inc.seeded = true; store.save(inc); setupState.selected = []; route = { name: 'home', id: '' }; render(); toast('已按链接数据恢复');
+    }
+  });
+})();
+
+render();
+
+// 环境不保存数据时，先把话说明白
+if (!storageOK) {
+  dialog({
+    title: '这个环境不保存数据',
+    text: '在微信里打开、无痕模式、或用文件预览打开时，浏览器不落盘，一关就没了。\n请复制链接到系统浏览器（Safari/Chrome）里打开，并先导出一份备份。',
+    okText: '知道了'
+  });
+} else {
+  // 当前群是空的，但本机有自动备份 → 提示一键恢复
+  var cur0 = store.load();
+  var info0 = store.bakInfo ? store.bakInfo() : null;
+  if (!cur0.members.length && info0 && info0.members > 0) {
+    dialog({
+      title: '检测到自动备份',
+      text: '本群现在是空的，但本机留着一份 ' + info0.members + ' 人 / ' + info0.sessions + ' 场 的自动备份' +
+        (info0.at ? '（' + new Date(info0.at).toLocaleString() + '）' : '') + '。\n要恢复它吗？',
+      okText: '恢复', cancelText: '先不要',
+      onOk: function () {
+        var d = store.restoreBak();
+        if (!d) { toast('恢复失败'); return; }
+        route = { name: 'home', id: '' };
+        render();
+        toast('已恢复 ' + d.members.length + ' 人');
+      }
+    });
+  }
+}
+window.addEventListener('hashchange', function () {
+  var h = location.hash.replace('#/', '');
+  if (h) route = { name: h, id: '' };
+  render();
+});
+window.LXLX = { render: render, route: function (r) { route = r; render(); }, store: store, stats: stats, getRoute: function () { return route; } };
+})();
+
+</script>
+</body>
+</html>
