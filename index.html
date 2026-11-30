@@ -195,10 +195,65 @@ var KEY = 'lxlx_rotation_v2'; // 单群时代的旧 key（会被迁移）
 var REG_KEY = 'lxlx_groups_v3'; // 群列表 + 当前群
 var KEY_PREFIX = 'lxlx_group_v3_'; // 每个群一份数据：KEY_PREFIX + 群 id
 var BAK_LAST = 'lxlx_autobak_last';
+var DEVICE_KEY = 'lxlx_device';   // 本机设备标识（不涉及任何隐私，仅用于判断谁是群主）
 var lastErr = null; // 最近一次存储写入错误（诊断用）；BAK_LAST 是清缓存后还能捞回来的备份
 
 var H = require('./handicap.js');
 var MATCH = require('./match.js');
+
+/** 本机设备标识 */
+function deviceId() {
+  try {
+    var v = wx.getStorageSync(DEVICE_KEY);
+    if (v && typeof v === 'string') return v;
+    v = 'd_' + Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6);
+    wx.setStorageSync(DEVICE_KEY, v);
+    return v;
+  } catch (e) { return 'd_unknown'; }
+}
+
+/** 老群没有 owner 字段时，默认把这台设备记成群主（迁移用） */
+function ensureOwner(db) {
+  if (!db || !db.group) return db;
+  if (!db.group.owner) db.group.owner = deviceId();
+  if (!Array.isArray(db.group.admins)) db.group.admins = [];
+  return db;
+}
+
+/** 当前身份：owner / admin / member */
+function role(db) {
+  var g = (db && db.group) || {};
+  var me = deviceId();
+  if (g.owner === me) return 'owner';
+  if ((g.admins || []).indexOf(me) >= 0) return 'admin';
+  return 'member';
+}
+
+function canManage(db) {
+  var r = role(db);
+  return r === 'owner' || r === 'admin';
+}
+
+/** 群主生成/查看管理员邀请码 */
+function adminCode(db) {
+  if (!db.group) return '';
+  if (!db.group.adminCode) {
+    var c = '';
+    for (var i = 0; i < 6; i++) c += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.charAt(Math.floor(Math.random() * 32));
+    db.group.adminCode = c;
+  }
+  return db.group.adminCode;
+}
+
+/** 用邀请码把自己升级成管理员 */
+function redeemAdminCode(db, code) {
+  var c = String(code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (!c || c !== adminCode(db)) return false;
+  var me = deviceId();
+  db.group.admins = db.group.admins || [];
+  if (db.group.admins.indexOf(me) < 0) db.group.admins.push(me);
+  return true;
+}
 
 function uid(prefix) {
   return (prefix || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -281,15 +336,17 @@ function useGroup(gid) {
 function newGroup(name) {
   var reg = bootReg();
   var gid = uid('g');
-  var db = defaultDB(gid, (name || '新活动群').trim());
-  db.seeded = true; // 空群不自动灌示例
-  try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e) {}
-  reg.list.push({ id: gid, name: db.group.name, code: '', updatedAt: Date.now(), seeded: true });
+  var db = defaultDB(gid, name);
+  db.group.owner = deviceId();
+  db.group.admins = [];
+  db.group.adminCode = '';
+  db.seeded = true;
+  reg.list.push({ id: gid, name: name, code: '', updatedAt: Date.now(), seeded: true });
   reg.currentId = gid;
   writeReg(reg);
+  save(db);
   return db;
 }
-
 /** 按群码登记/查找群（同一个群码只登记一次），返回群 id */
 function ensureGroupByCode(code, name) {
   var reg = bootReg();
@@ -298,6 +355,8 @@ function ensureGroupByCode(code, name) {
   var gid = uid('g');
   var db = defaultDB(gid, name || ('群 ' + code));
   db.group.cloudId = code;
+  db.group.owner = deviceId();
+  db.group.admins = [];
   db.seeded = true;
   try { wx.setStorageSync(KEY_PREFIX + gid, db); } catch (e) {}
   reg.list.push({ id: gid, name: db.group.name, code: code, updatedAt: Date.now(), seeded: true });
@@ -318,16 +377,20 @@ function removeGroup(gid) {
 function load() {
   var reg = bootReg();
   var gid = reg.currentId;
+  var db = null;
   try {
     var raw = wx.getStorageSync(KEY_PREFIX + gid);
-    if (raw && typeof raw === 'object' && raw.members) { raw.group = raw.group || {}; raw.group.id = gid; return raw; }
-    if (raw && typeof raw === 'string') {
+    if (raw && typeof raw === 'object' && raw.members) { raw.group = raw.group || {}; raw.group.id = gid; db = raw; }
+    else if (raw && typeof raw === 'string') {
       var o = JSON.parse(raw);
-      if (o && o.members) { o.group = o.group || {}; o.group.id = gid; return o; }
+      if (o && o.members) { o.group = o.group || {}; o.group.id = gid; db = o; }
     }
   } catch (e) {}
-  var entry = reg.list.filter(function (g) { return g.id === gid; })[0] || {};
-  return defaultDB(gid, entry.name);
+  if (!db) {
+    var entry = reg.list.filter(function (g) { return g.id === gid; })[0] || {};
+    db = defaultDB(gid, entry.name);
+  }
+  return ensureOwner(db);
 }
 
 /** 只写本机，不推云（云端刚同步下来的数据用它落盘，避免又推一次） */
@@ -813,6 +876,12 @@ module.exports = {
   REG_KEY: REG_KEY,
   BAK_LAST: BAK_LAST,
   snapList: snapList,
+  deviceId: deviceId,
+  role: role,
+  canManage: canManage,
+  adminCode: adminCode,
+  redeemAdminCode: redeemAdminCode,
+  ensureOwner: ensureOwner,
   diag: diag,
   snapshot: snapshot,
   restoreSnap: restoreSnap,
@@ -2667,6 +2736,7 @@ function renderMembers() {
   var d = db();
   var st = stats.compute(d.sessions, d.members);
   var h = '';
+  h += permCard(d);
   h += '<div class="card"><div class="card-h"><b>群成员（管理员维护）</b><span class="sub">' + d.members.length + ' 人 · 初始 50%</span></div>' +
     '<div class="quickadd"><input id="mName" class="inp" placeholder="输入姓名加入，支持 @ 开头">' +
     '<button class="btn primary sm" data-act="addMember">加入</button></div>' +
@@ -2706,6 +2776,32 @@ function renderMembers() {
     '</div>' +
     '<div class="sub" style="margin-top:10px">也可以直接在“轮转”页输入姓名加人</div></div>';
   return h;
+}
+
+function permCard(d) {
+  var r = store.role ? store.role(d) : 'owner';
+  var label = r === 'owner' ? '群主' : (r === 'admin' ? '管理员' : '普通成员');
+  var can = r === 'owner' || r === 'admin';
+  var h = '<div class="card"><div class="card-h"><b>群管理权限</b><span class="sub">当前身份：' + label + '</span></div>' +
+    '<div class="sub">' + (can
+      ? '你可以增删／改名群成员。邀请码给谁，谁就成为本群管理员（只影响这台设备的身份判断）。'
+      : '本群成员由群主或管理员维护。你需要权限时，向群主要一个 6 位邀请码，在下面输入即可。') + '</div>' +
+    '<div class="btns">';
+  if (r === 'owner') h += '<button class="btn ghost" data-act="showAdminCode">生成/查看管理员邀请码</button>';
+  if (!can) h += '<button class="btn ghost" data-act="redeemCode">输入邀请码成为管理员</button>';
+  if (r === 'admin') h += '<button class="btn ghost" data-act="dropAdmin">退出管理员</button>';
+  h += '<button class="btn ghost" data-act="deviceInfo">这台设备的身份</button></div></div>';
+  return h;
+}
+
+function guardManage() {
+  if (store.canManage(db())) return true;
+  dialog({
+    title: '没有修改权限',
+    text: '群成员由群主或管理员维护。\n拿一个 6 位管理员邀请码（群主 →「成员 → 群管理权限」里生成），在「输入邀请码成为管理员」里填一下就行。',
+    okText: '知道了'
+  });
+  return false;
 }
 
 function renderImport(kind) {
@@ -3012,7 +3108,45 @@ document.addEventListener('click', function (e) {
       break;
     }
     /* ---- members ---- */
+    case 'showAdminCode': {
+      var d0 = db();
+      var c0 = store.adminCode(d0);
+      store.save(d0);
+      dialog({
+        title: '管理员邀请码',
+        text: '把这 6 位发给要当管理员的人，让他在本群里输入：\n\n' + c0 + '\n\n每组只需一个码；换码后旧码失效。',
+        okText: '复制', cancelText: '关闭',
+        onOk: function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(c0).then(function () { toast('已复制'); }, function () { toast('复制失败'); });
+          else toast('请手动记下：' + c0);
+        }
+      });
+      break;
+    }
+    case 'redeemCode': {
+      dialog({ title: '输入管理员邀请码', input: true, placeholder: '6 位字母数字', okText: '确认',
+        onOk: function (v) {
+          var d1 = db();
+          if (store.redeemAdminCode(d1, v)) { store.save(d1); render(); toast('你已是管理员'); }
+          else toast('邀请码不对');
+        } });
+      break;
+    }
+    case 'dropAdmin': {
+      var d2 = db();
+      var me = store.deviceId();
+      d2.group.admins = (d2.group.admins || []).filter(function (x) { return x !== me; });
+      store.save(d2); render(); toast('已退出管理员');
+      break;
+    }
+    case 'deviceInfo': {
+      dialog({ title: '这台设备的身份',
+        text: '设备标识：' + store.deviceId() + '\n本群身份：' + store.role(db()) + '\n\n换设备或清缓存后，身份会变回普通成员，需要重新输邀请码。',
+        okText: '知道了' });
+      break;
+    }
     case 'addMember': {
+      if (!guardManage()) return;
       var mi = document.getElementById('mName');
       var mn = ((mi.value || '').replace(/^@/, '')).trim();
       if (!mn) { toast('输入姓名'); return; }
@@ -3021,8 +3155,10 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'gender':
+      if (!guardManage()) return;
       store.toggleGender(db(), el.getAttribute('data-id')); break;
     case 'rename': {
+      if (!guardManage()) return;
       var rid = el.getAttribute('data-id');
       var cur = (db().members.filter(function (m) { return m.id === rid; })[0] || {}).name;
       dialog({ title: '改名', input: true, value: cur, onOk: function (v) {
@@ -3031,6 +3167,7 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'del': {
+      if (!guardManage()) return;
       var did2 = el.getAttribute('data-id');
       var nm2 = (db().members.filter(function (m) { return m.id === did2; })[0] || {}).name;
       dialog({ title: '删除 ' + nm2 + '？', text: '历史比赛里他的名字会显示为“已删除的人”，战绩仍保留', okText: '删除', onOk: function () {
@@ -3043,7 +3180,7 @@ document.addEventListener('click', function (e) {
       var txt = (document.getElementById('impText') || {}).value || '';
       if (!txt.trim()) { toast('先粘贴内容'); return; }
       if (el.getAttribute('data-kind') === 'score') importScores(txt);
-      else importRoster(txt);
+      else { if (!guardManage()) return; importRoster(txt); }
       break;
     }
     case 'ocrPick': {
@@ -3190,6 +3327,7 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'clearData': {
+      if (!guardManage()) return;
       dialog({ title: '清空本群数据？', text: '成员与所有比赛战绩都会删掉，不可恢复（建议先导出备份）', okText: '清空', onOk: function () {
         store.resetAll();
         setupState.selected = [];
