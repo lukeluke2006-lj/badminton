@@ -2125,6 +2125,8 @@ module.exports = {
   rename: function (code, name) { return call('rename', { code: code, name: name }); },
   dissolve: function (code) { return call('dissolve', { code: code }); },
   checkText: function (texts) { return call('checkText', { texts: texts }); },
+  overview: function () { return call('overview'); },
+  groupView: function (code) { return call('groupView', { code: code }); },
 
   /** 图片先传云存储，再把 fileID 交给云函数做 OCR */
   uploadImage: function (filePath) {
@@ -2774,6 +2776,7 @@ function renderMembers() {
     '<div class="sub">历史战绩全部存在这台设备的浏览器里（localStorage），键名：</div>' +
     '<div class="code">' + esc(store.KEY_PREFIX + store.currentGroupId()) + '</div>' +
     '<div class="sub" style="margin-top:6px">群列表在 <b>' + esc(store.REG_KEY) + '</b>；换手机、清缓存、换浏览器都不会自动跟过去，请定期导出备份。</div>' +
+    '<div class="sub" style="margin-top:6px">当前打开环境：<b>' + browserName() + '</b>。换一个 App（豆包↔QQ浏览器↔微信↔Safari）就是另一份存储，看到空的很正常。</div>' +
     '<div class="sub" style="margin-top:8px;color:#07c160">' + bakLine() + '</div>' +
     snapHtml() +
     '<div class="btns">' +
@@ -3414,6 +3417,18 @@ function snapHtml() {
       '<span class="lnk" data-act="snapOne" data-idx="' + idx + '">恢复</span></div>';
   }).join('');
   return '<div class="sub" style="margin-top:10px;color:#666">历史快照（每 12 小时留 1 份，最近 3 份）</div><div class="mlist">' + rows + '</div>';
+}
+
+function browserName() {
+  var ua = (navigator.userAgent || '');
+  if (/MicroMessenger/i.test(ua)) return '微信内置浏览器';
+  if (/QQBrowser|QQ\//i.test(ua)) return 'QQ 浏览器';
+  if (/aweme|doubao|bytedance/i.test(ua)) return '豆包内置浏览器';
+  if (/EdgiOS|Edg\//i.test(ua)) return 'Edge';
+  if (/CriOS/i.test(ua)) return 'Chrome';
+  if (/FxiOS/i.test(ua)) return 'Firefox';
+  if (/Safari/i.test(ua)) return 'Safari';
+  return '当前浏览器';
 }
 
 function bakLine() {
