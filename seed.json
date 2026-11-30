@@ -1,5 +1,59 @@
 {
   "updatedAt": "2026-11-30",
-  "note": "默认成员名单：新浏览器第一次打开时会自动灌入（仅当该群为空）。名单由群主维护后提交到这里。",
-  "members": []
+  "defaultGroupName": "欢乐逻芯提高群",
+  "note": "默认成员名单：新设备/新浏览器第一次打开、且该群成员为空时自动灌入。已存在的群不会被覆盖。",
+  "members": [
+    {
+      "name": "苏相程",
+      "gender": "M"
+    },
+    {
+      "name": "刘永峰",
+      "gender": "M"
+    },
+    {
+      "name": "谢卫平",
+      "gender": "M"
+    },
+    {
+      "name": "罗浚恺",
+      "gender": "M"
+    },
+    {
+      "name": "董显海",
+      "gender": "M"
+    },
+    {
+      "name": "鲁茜",
+      "gender": "F"
+    },
+    {
+      "name": "梁斯毅",
+      "gender": "M"
+    },
+    {
+      "name": "詹鸿源",
+      "gender": "M"
+    },
+    {
+      "name": "谭晓祺",
+      "gender": "F"
+    },
+    {
+      "name": "陈展源",
+      "gender": "M"
+    },
+    {
+      "name": "黎子聪",
+      "gender": "M"
+    },
+    {
+      "name": "黄嘉轩",
+      "gender": "M"
+    },
+    {
+      "name": "付力田",
+      "gender": "M"
+    }
+  ]
 }
