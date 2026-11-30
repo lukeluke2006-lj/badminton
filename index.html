@@ -997,6 +997,124 @@ function resetDemo() {
   return db;
 }
 
+/* ---------- 战绩文本：发群 & 回收合并 ---------- */
+var RESULT_TAG = '【欢乐逻芯战绩 v1】';
+
+function nmOf(map, id) { return (map[id] && map[id].name) || '?'; }
+
+/** 把一场比赛导成能贴到微信群的短文本（没比分的局不导出） */
+function shareText(db, session) {
+  var map = memberMap(db);
+  var out = [
+    RESULT_TAG,
+    '群：' + ((db.group && db.group.name) || ''),
+    '日期：' + (session.date || todayStr()),
+    '项目：' + (session.mode === 'singles' ? '单打' : '双打'),
+    '制：' + (session.points || '21')
+  ];
+  (session.matches || []).forEach(function (m) {
+    if (m.s1 === undefined || m.s2 === undefined) return;
+    if (Number(m.s1) === Number(m.s2)) return;
+    if (Number(m.s1) === Number(m.h1) && Number(m.s2) === Number(m.h2)) return;
+    out.push([m.t1.map(function (id) { return nmOf(map, id); }).join('/'),
+      Number(m.s1) + ':' + Number(m.s2),
+      m.t2.map(function (id) { return nmOf(map, id); }).join('/')].join(' '));
+  });
+  return out.length > 5 ? out.join('\n') : '';
+}
+
+function splitTeam(t) {
+  return String(t).split(/[\/、,，+＋]/).map(function (x) { return x.trim(); })
+    .filter(Boolean).slice(0, 2);
+}
+
+/** 解析一段战绩文本；认不出返回 null */
+function parseResultText(text) {
+  text = String(text || '');
+  if (text.indexOf('欢乐逻芯战绩') < 0 && text.indexOf('战绩 v1') < 0) return null;
+  var lines = text.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var head = {}, rows = [];
+  lines.forEach(function (ln) {
+    var h = ln.match(/^(群|日期|项目|制|标题)\s*[:：]\s*(.+)$/);
+    if (h) { head[h[1]] = h[2].trim(); return; }
+    var m = ln.match(/^(.+?)\s+(\d{1,2})\s*[:：\-]\s*(\d{1,2})\s+(.+)$/);
+    if (!m) return;
+    var t1 = splitTeam(m[1]), t2 = splitTeam(m[4]);
+    if (!t1.length || !t2.length) return;
+    if (t1.length > 2 || t2.length > 2) return;
+    rows.push({ t1: t1, t2: t2, s1: Number(m[2]), s2: Number(m[3]) });
+  });
+  if (!rows.length) return null;
+  return {
+    group: head['群'] || '',
+    date: head['日期'] || '',
+    mode: head['项目'] === '单打' ? 'singles' : 'doubles',
+    points: head['制'] || '21',
+    title: head['标题'] || ('群内战绩 ' + (head['日期'] || '')),
+    rows: rows
+  };
+}
+
+function nameKey(names) { return names.slice().sort().join('+'); }
+function rowKey(r) { return nameKey(r.t1) + '|' + nameKey(r.t2) + '|' + r.s1 + ':' + r.s2; }
+function matchRowKey(m, map) {
+  return nameKey(m.t1.map(function (id) { return nmOf(map, id); })) + '|' +
+    nameKey(m.t2.map(function (id) { return nmOf(map, id); })) + '|' + Number(m.s1) + ':' + Number(m.s2);
+}
+
+/** 把一段战绩文本并入本地：只补没有的局，重名的人按姓名对齐。返回统计 */
+function mergeResultText(text) {
+  var p = parseResultText(text);
+  if (!p) return { ok: false, msg: '这段文本不是战绩格式' };
+  var reg = bootReg();
+  var cur = reg.currentId;
+  var gid = null;
+  if (p.group) {
+    var hit = reg.list.filter(function (g) { return g.name === p.group; })[0];
+    if (hit) gid = hit.id;
+  }
+  var switched = false;
+  if (gid && gid !== cur) { useGroup(gid); switched = true; }
+  var d = load();
+  var map = memberMap(d);
+  var addedM = 0;
+  p.rows.forEach(function (r) {
+    [].concat(r.t1, r.t2).forEach(function (name) {
+      if (d.members.some(function (m) { return m.name === name; })) return;
+      var m = { id: uid('m'), name: name, gender: 'M', joinedAt: Date.now() };
+      d.members.push(m); map[m.id] = m; addedM++;
+    });
+  });
+  function idOf(name) {
+    return d.members.filter(function (m) { return m.name === name; })[0].id;
+  }
+  var seen = {};
+  (d.sessions || []).forEach(function (s) {
+    if ((s.date || '') !== p.date || (s.mode || 'doubles') !== p.mode) return;
+    var m2 = memberMap(d);
+    (s.matches || []).forEach(function (m) { seen[matchRowKey(m, m2)] = 1; });
+  });
+  var rows = [], skipped = 0;
+  p.rows.forEach(function (r) {
+    if (seen[rowKey(r)]) { skipped++; return; }
+    seen[rowKey(r)] = 1;
+    rows.push({ t1: r.t1.map(idOf), t2: r.t2.map(idOf), s1: r.s1, s2: r.s2 });
+  });
+  if (!rows.length) {
+    if (switched) useGroup(cur);
+    return { ok: true, added: 0, skipped: skipped, addedMembers: addedM, msg: '没有新对局（都已在本地）' };
+  }
+  var sess = createSession(d, {
+    title: p.title, date: p.date, mode: p.mode, points: p.points,
+    courts: 1, players: [], matches: rows
+  });
+  sess.status = '已结束';
+  sess.endedAt = Date.now();
+  save(d);
+  if (switched) useGroup(cur);
+  return { ok: true, added: rows.length, skipped: skipped, addedMembers: addedM, sessionId: sess.id };
+}
+
 module.exports = {
   KEY: KEY,
   REG_KEY: REG_KEY,
@@ -1030,6 +1148,9 @@ module.exports = {
   removeGroup: removeGroup,
   load: load,
   save: save,
+  shareText: shareText,
+  parseResultText: parseResultText,
+  mergeResultText: mergeResultText,
   saveLocal: saveLocal,
   bakInfo: bakInfo,
   restoreBak: restoreBak,
@@ -2675,6 +2796,16 @@ function dialog(opts) {
   var inp = mask.querySelector('#dlgInp');
   if (inp) setTimeout(function () { inp.focus(); }, 60);
 }
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { toast(okMsg || '已复制'); }, function () { toast('复制失败，请长按文本框手动复制'); });
+    return;
+  }
+  var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(okMsg || '已复制'); } catch (e) { toast('复制失败，请长按文本框手动复制'); }
+  ta.remove();
+}
+
 function toast(msg) {
   var t = document.createElement('div');
   t.className = 'toast';
@@ -2930,6 +3061,7 @@ function renderSession(id) {
 
   h += '<div class="pad"></div><div class="bottombar">' +
     '<button class="btn ghost" data-act="moreSession" data-id="' + s.id + '">更多</button>' +
+    (done ? '<button class="btn ghost" data-act="shareRes" data-id="' + s.id + '">发群战绩</button>' : '') +
     (s.status === '进行中' ? '<button class="btn ghost" data-act="addPlayer" data-id="' + s.id + '">加人</button>' +
       '<button class="btn primary" data-act="finish" data-id="' + s.id + '">结束比赛</button>' :
       '<button class="btn primary" data-act="reopen" data-id="' + s.id + '">重新开始计分</button>') +
@@ -2947,6 +3079,8 @@ function renderRank() {
       '<td>' + r.wins + ':' + (r.games - r.wins) + '</td><td>' + r.games + '</td></tr>';
   }).join('');
   return '<div class="card"><div class="card-h"><b>群内排行</b><span class="sub">共 ' + st.totalMatches + ' 局 · 只算已结束比赛</span></div>' +
+    '<div class="btns"><button class="btn ghost sm" data-act="shareRank">复制本群战绩发群</button>' +
+    '<button class="btn ghost sm" data-act="pasteRes">粘贴群里的战绩</button></div>' +
     '<table class="rk"><thead><tr><th>名次</th><th>球友</th><th>胜率</th><th>胜:负</th><th>场次</th></tr></thead><tbody>' +
     (rows || '<tr><td colspan="5" class="empty">还没有数据</td></tr>') + '</tbody></table></div>';
 }
@@ -2993,6 +3127,7 @@ function renderMembers() {
     '<div class="btns">' +
     '<button class="btn ghost" data-go="import">粘贴群接龙导入</button>' +
     '<button class="btn ghost" data-go="scores">粘贴历史比分导入</button>' +
+    '<button class="btn ghost" data-act="pasteRes">粘贴群里的战绩（合并到本机）</button>' +
     '</div>' +
     '<div class="sub" style="margin-top:10px">也可以直接在“轮转”页输入姓名加人</div></div>';
   return h;
@@ -3601,6 +3736,68 @@ document.addEventListener('click', function (e) {
       });
       break;
     }
+    case 'shareRes': {
+      var sid = node.getAttribute('data-id');
+      var dS = db();
+      var sS = store.getSession(dS, sid);
+      if (!sS) { toast('这场不存在'); break; }
+      var txt = store.shareText(dS, sS);
+      if (!txt) { toast('这场还没有有效比分'); break; }
+      dialog({
+        title: '把这段发到微信群', textarea: true, value: txt, okText: '复制',
+        cancelText: '关闭',
+        text: '群友把这段发回群里，群主/管理员收集后粘进「粘贴群里的战绩」，即可并入同一份积分。',
+        onOk: function () { copyText(txt, '战绩已复制，去微信群里粘贴'); }
+      });
+      break;
+    }
+    case 'shareRank': {
+      var dR = db();
+      var parts = [];
+      (dR.sessions || []).forEach(function (sx) {
+        var t2 = store.shareText(dR, sx);
+        if (!t2) return;
+        // 去掉重复的表头，只保留对局行
+        var ls = t2.split('\n');
+        var head = ls.slice(0, 5).join('\n');
+        var rows = ls.slice(5);
+        if (!parts.length) parts.push(head);
+        parts = parts.concat(rows);
+      });
+      if (!parts.length) { toast('本群还没有可发的战绩'); break; }
+      var txtR = parts.join('\n');
+      dialog({
+        title: '本群全部战绩', textarea: true, value: txtR, okText: '复制', cancelText: '关闭',
+        text: '整段发到群里或发给群主；群主粘进「粘贴群里的战绩」即可合并到他那份积分。',
+        onOk: function () { copyText(txtR, '已复制'); }
+      });
+      break;
+    }
+    case 'pasteRes': {
+      dialog({
+        title: '粘贴群里的战绩', textarea: true, okText: '合并到本机', cancelText: '取消',
+        placeholder: '把群友发的那段「【欢乐逻芯战绩 v1】…」整段贴进来\n可以一次贴多段，会逐段合并',
+        text: '只补本地没有的对局，重复的自动跳过；名单里没有的人会自动加进来。',
+        onOk: function (v) {
+          var rawIn = String(v || '');
+          var tag = '【欢乐逻芯战绩 v1】';
+          var chunks = rawIn.split(tag).map(function (x) { return x.trim(); }).filter(Boolean);
+          var segs = chunks.length ? chunks.map(function (x) { return tag + '\n' + x; }) : [rawIn];
+          var ok = 0, add = 0, skip = 0, addM = 0, fail = 0;
+          segs.forEach(function (seg) {
+            var r = store.mergeResultText(seg);
+            if (!r.ok) { fail++; return; }
+            ok++; add += r.added; skip += r.skipped; addM += r.addedMembers;
+          });
+          if (!ok) { toast('没认出战绩，检查是不是「【欢乐逻芯战绩 v1】」那一段'); return; }
+          setupState.selected = [];
+          route = { name: 'rank', id: '' };
+          render();
+          toast('合并 ' + ok + ' 段：+' + add + ' 局 / 跳过 ' + skip + ' 局 / +' + addM + ' 人');
+        }
+      });
+      break;
+    }
     case 'importData': {
       var bf = document.getElementById('bakFile');
       bf.value = '';
@@ -3951,6 +4148,28 @@ render();
       var d0 = store.load();
       if (store.applySeed(d0, j.members)) {
         toast('已载入默认名单 ' + j.members.length + ' 人');
+        render();
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
+
+/* 站点上的公共战绩：scores.json（群主/管理员把群里的战绩汇总后由站长写进去） */
+(function () {
+  try {
+    fetch('scores.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      var arr = Array.isArray(j) ? j : (j.texts || []);
+      if (!arr.length) return;
+      var add = 0, skip = 0, addM = 0;
+      arr.forEach(function (t) {
+        if (typeof t !== 'string') return;
+        var r2 = store.mergeResultText(t);
+        if (!r2.ok) return;
+        add += r2.added; skip += r2.skipped; addM += r2.addedMembers;
+      });
+      if (add) {
+        toast('已合并网站上的公共战绩：+' + add + ' 局');
         render();
       }
     }).catch(function () {});
