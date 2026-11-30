@@ -667,7 +667,7 @@ function seed(db) {
       title: cfg[0],
       date: cfg[1],
       mode: 'doubles',
-      points: '15',
+      points: '21',
       status: '已结束',
       courts: cfg[3],
       players: db.members.map(function (m) { return m.id; }),
@@ -699,9 +699,9 @@ function seed(db) {
     title: '8人转2期',
     date: '2026-11-27',
     mode: 'doubles',
-    points: '15',
+    points: '21',
     status: '进行中',
-    courts: 2,
+    courts: 1,
     players: db.members.map(function (m) { return m.id; }),
     matches: rows.map(function (r, i) {
       return {
@@ -801,7 +801,7 @@ function createSession(db, opt) {
     title: opt.title || '新建轮转',
     date: opt.date || todayStr(),
     mode: opt.mode || 'doubles',
-    points: opt.points || '15',
+    points: opt.points || '21',
     status: '进行中',
     courts: opt.courts || 1,
     vsMode: opt.vsMode || 'balanced',
@@ -2568,17 +2568,25 @@ function renderHome() {
     '<button class="hero-btn" data-go="setup">发起一场轮转</button>' +
     '</div>';
 
-  h += '<div class="card"><div class="card-h"><b>我的群（' + store.listGroups().length + '）</b>' +
-    '<button class="mini" data-act="addGroup">＋ 新建群</button></div>';
-  store.listGroups().forEach(function (g) {
-    h += '<div class="row' + (g.current ? ' on' : '') + '" data-act="switchGroup" data-id="' + g.id + '">' +
-      '<div class="grow"><div class="nm">' + esc(g.name) + (g.current ? '<em>当前</em>' : '') + '</div>' +
-      '<div class="sub">' + (g.code ? '群码 ' + g.code : '本地群') + '</div></div>' +
-      '<span class="lnk" data-act="renameGroup" data-id="' + g.id + '">改名</span>' +
-      (store.listGroups().length > 1 ? '<span class="lnk red" data-act="delGroup" data-id="' + g.id + '">删除</span>' : '') +
-      '</div>';
-  });
-  h += '</div>';
+  var canM = store.canManage ? store.canManage(d) : true;
+  if (canM) {
+    h += '<div class="card"><div class="card-h"><b>我的群（' + store.listGroups().length + '）</b>' +
+      '<button class="mini" data-act="addGroup">＋ 新建群</button></div>';
+    store.listGroups().forEach(function (g) {
+      h += '<div class="row' + (g.current ? ' on' : '') + '" data-act="switchGroup" data-id="' + g.id + '">' +
+        '<div class="grow"><div class="nm">' + esc(g.name) + (g.current ? '<em>当前</em>' : '') + '</div>' +
+        '<div class="sub">' + (g.code ? '群码 ' + g.code : '本地群') + '</div></div>' +
+        '<span class="lnk" data-act="renameGroup" data-id="' + g.id + '">改名</span>' +
+        (store.listGroups().length > 1 ? '<span class="lnk red" data-act="delGroup" data-id="' + g.id + '">删除</span>' : '') +
+        '</div>';
+    });
+    h += '</div>';
+  } else {
+    // 普通成员只看得到自己所在的群，不显示其它群、也不能新建/切换
+    h += '<div class="card"><div class="card-h"><b>' + esc(d.group.name) + '</b><span class="sub">你所在的群</span></div>' +
+      '<div class="sub">群成员只看到本群的成员与排行。' + (d.group.cloudId ? '群码 ' + esc(d.group.cloudId) : '') + '</div>' +
+      '<div class="sub">本场成绩计入本群排行；成员名单由群主/管理员维护。</div></div>';
+  }
 
   if (live) {
     var done = 0;
@@ -2587,7 +2595,7 @@ function renderHome() {
     });
     h += '<div class="card live" data-go="session" data-id="' + live.id + '">' +
       '<div class="card-h"><b>' + esc(live.title) + '</b><span class="pill">进行中</span></div>' +
-      '<div class="sub">' + esc(live.date) + ' · ' + (live.mode === 'singles' ? '单打' : '双打') + ' · ' + (live.points || '15') + ' 分制 · 已记 ' + done + '/' + (live.matches || []).length + ' 局</div>' +
+      '<div class="sub">' + esc(live.date) + ' · ' + (live.mode === 'singles' ? '单打' : '双打') + ' · ' + (live.points || '21') + ' 分制 · 已记 ' + done + '/' + (live.matches || []).length + ' 局</div>' +
       '<div class="chips">' + (live.players || []).map(function (id) {
         var mm = store.memberMap(d)[id] || { name: '?' };
         return '<span class="tag' + (mm.gender === 'F' ? ' fem' : '') + '">' + esc(mm.name) + '</span>';
@@ -2681,7 +2689,7 @@ function renderSession(id) {
 
   var h = '<div class="navline"><span class="lnk" data-go="home">‹ 返回比赛</span><b>' + (s.status === '进行中' ? '计分' : '已结束') + '</b><span style="width:70px"></span></div>';
   h += '<div class="card"><div class="card-h"><b>' + esc(s.title) + '</b><span class="pill' + (s.status === '进行中' ? ' red' : '') + '">' + esc(s.status) + '</span></div>' +
-    '<div class="sub">' + esc(s.date) + ' · ' + (s.points || '15') + ' 分制 · ' + (s.mode === 'singles' ? '单打' : '双打') + ' · ' +
+    '<div class="sub">' + esc(s.date) + ' · ' + (s.points || '21') + ' 分制 · ' + (s.mode === 'singles' ? '单打' : '双打') + ' · ' +
     (s.vsMode === 'high' ? '先打强局' : s.vsMode === 'low' ? '先打弱局' : '均衡') + ' · 已记 ' + done + '/' + (s.matches || []).length + ' 局</div>' +
     '<div class="chips">' + (s.players || []).map(function (pid) {
       var mm = map[pid] || { name: '?' };
@@ -2827,7 +2835,7 @@ function renderGroups() {
 
 /* ---------- setup 状态 ---------- */
 var setupState = {
-  mode: 'doubles', points: '15', courts: 2, matches: 8,
+  mode: 'doubles', points: '21', courts: 1, matches: 8,
   vsMode: 'balanced', selected: [], newFemale: false, title: ''
 };
 function selCount() { return setupState.selected.length; }
@@ -3460,7 +3468,7 @@ function importScores(txt) {
 
   d.sessions.unshift({
     id: store.uid('s'), title: '导入历史 ' + matches.length + ' 局', date: store.todayStr(),
-    mode: 'doubles', points: '15', status: '已结束', courts: 1, vsMode: 'balanced',
+    mode: 'doubles', points: '21', status: '已结束', courts: 1, vsMode: 'balanced',
     players: Object.keys(pl), matches: matches, createdAt: Date.now(), endedAt: Date.now()
   });
   store.save(d);
