@@ -323,6 +323,21 @@ function currentGroupId() {
   return bootReg().currentId;
 }
 
+/** 这台设备可见的群：自己建的（owner=本机）+ 当前所在的群 */
+function visibleGroups() {
+  var reg = bootReg();
+  var me = deviceId();
+  return reg.list.filter(function (g) {
+    if (g.id === reg.currentId) return true;
+    var d = null;
+    try { d = wx.getStorageSync(KEY_PREFIX + g.id); } catch (e) { d = null; }
+    if (d && typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } }
+    return !!(d && d.group && d.group.owner === me);
+  }).map(function (g) {
+    return { id: g.id, name: g.name, code: g.code || '', current: g.id === reg.currentId };
+  });
+}
+
 /** 切到另一个群（数据互不影响） */
 function useGroup(gid) {
   var reg = bootReg();
@@ -876,6 +891,7 @@ module.exports = {
   REG_KEY: REG_KEY,
   BAK_LAST: BAK_LAST,
   snapList: snapList,
+  visibleGroups: visibleGroups,
   deviceId: deviceId,
   role: role,
   canManage: canManage,
@@ -2569,24 +2585,19 @@ function renderHome() {
     '</div>';
 
   var canM = store.canManage ? store.canManage(d) : true;
-  if (canM) {
-    h += '<div class="card"><div class="card-h"><b>我的群（' + store.listGroups().length + '）</b>' +
-      '<button class="mini" data-act="addGroup">＋ 新建群</button></div>';
-    store.listGroups().forEach(function (g) {
-      h += '<div class="row' + (g.current ? ' on' : '') + '" data-act="switchGroup" data-id="' + g.id + '">' +
-        '<div class="grow"><div class="nm">' + esc(g.name) + (g.current ? '<em>当前</em>' : '') + '</div>' +
-        '<div class="sub">' + (g.code ? '群码 ' + g.code : '本地群') + '</div></div>' +
-        '<span class="lnk" data-act="renameGroup" data-id="' + g.id + '">改名</span>' +
-        (store.listGroups().length > 1 ? '<span class="lnk red" data-act="delGroup" data-id="' + g.id + '">删除</span>' : '') +
-        '</div>';
-    });
-    h += '</div>';
-  } else {
-    // 普通成员只看得到自己所在的群，不显示其它群、也不能新建/切换
-    h += '<div class="card"><div class="card-h"><b>' + esc(d.group.name) + '</b><span class="sub">你所在的群</span></div>' +
-      '<div class="sub">群成员只看到本群的成员与排行。' + (d.group.cloudId ? '群码 ' + esc(d.group.cloudId) : '') + '</div>' +
-      '<div class="sub">本场成绩计入本群排行；成员名单由群主/管理员维护。</div></div>';
-  }
+  var vis = (store.visibleGroups ? store.visibleGroups() : store.listGroups());
+  h += '<div class="card"><div class="card-h"><b>' + (canM ? '我的群' : '我的群（仅自己建的 + 当前群）') + '（' + vis.length + '）</b>' +
+    '<button class="mini" data-act="addGroup">＋ 新建群</button></div>';
+  if (!canM) h += '<div class="sub">别人建的群不会出现在这里，你也看不到他们的成员和排行。</div>';
+  vis.forEach(function (g) {
+    h += '<div class="row' + (g.current ? ' on' : '') + '" data-act="switchGroup" data-id="' + g.id + '">' +
+      '<div class="grow"><div class="nm">' + esc(g.name) + (g.current ? '<em>当前</em>' : '') + '</div>' +
+      '<div class="sub">' + (g.code ? '群码 ' + g.code : '本地群') + '</div></div>' +
+      (canM ? '<span class="lnk" data-act="renameGroup" data-id="' + g.id + '">改名</span>' : '') +
+      (canM && vis.length > 1 ? '<span class="lnk red" data-act="delGroup" data-id="' + g.id + '">删除</span>' : '') +
+      '</div>';
+  });
+  h += '</div>';
 
   if (live) {
     var done = 0;
