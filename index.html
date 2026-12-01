@@ -752,102 +752,40 @@ function ensureSeed(db) {
 /* ---------------- 示例数据（第一次打开时自动载入，可一键清空） ---------------- */
 
 function seed(db) {
-  var names = [
-    ['董显海', 'M'], ['苏相程', 'M'], ['梁斯毅', 'M'], ['马主任', 'M'],
-    ['刘永峰', 'M'], ['罗浚恺', 'M'], ['谢卫平', 'M'], ['鲁茜', 'F']
-  ];
-  db.members = names.map(function (n, i) {
+  var names = SEED_NAMES.map(function (n, i) {
     return { id: 'm' + (i + 1), name: n[0], gender: n[1], joinedAt: Date.now() };
   });
-  db.group.name = '欢乐逻芯羽毛球轮转群';
-
-  var map = memberMap(db);
-
-  // 两场已结束的历史比赛
-  [['8人·6局', '2026-11-20', 6, 1], ['8人·4局', '2026-11-13', 4, 1]].forEach(function (cfg, si) {
-    var res = MATCH.generate({
-      mode: 'doubles',
-      courts: cfg[3],
-      matches: cfg[2],
-      players: db.members.slice()
-    });
-    var matches = [];
-    res.rounds.forEach(function (rd) {
-      rd.matches.forEach(function (m, mi) {
-        var hc = H.compute('15', m.t1, m.t2, map);
-        var seedN = hash(m.t1.join('') + m.t2.join('')); 
-        var t1win = seedN % 2 === 0;
-        matches.push({
-          id: 'sm' + si + '_' + matches.length,
-          t1: m.t1,
-          t2: m.t2,
-          h1: hc.a,
-          h2: hc.b,
-          s1: t1win ? 15 : 10 + hc.a,
-          s2: t1win ? 10 + hc.b : 15
-        });
-      });
-    });
-    db.sessions.push({
-      id: 'demo' + si,
-      title: cfg[0],
-      date: cfg[1],
-      mode: 'doubles',
-      points: '21',
-      status: '已结束',
-      courts: cfg[3],
-      players: db.members.map(function (m) { return m.id; }),
-      matches: matches,
-      createdAt: 1700000000000 + si * 86400000,
-      endedAt: 1700000000000 + si * 86400000 + 3600000
-    });
-  });
-
-  // 一场进行中的比赛（就是截图里的 14 局）
-  var rows = [
-    [['m7', 'm2'], ['m4', 'm3'], 0, 0],
-    [['m6', 'm5'], ['m8', 'm1'], 0, 3],
-    [['m2', 'm1'], ['m7', 'm8'], 0, 3],
-    [['m5', 'm3'], ['m6', 'm4'], 0, 0],
-    [['m7', 'm5'], ['m8', 'm3'], 0, 3],
-    [['m6', 'm2'], ['m4', 'm1'], 0, 0],
-    [['m6', 'm8'], ['m7', 'm4'], 3, 0],
-    [['m5', 'm1'], ['m2', 'm3'], 0, 0],
-    [['m7', 'm1'], ['m5', 'm4'], 0, 0],
-    [['m6', 'm3'], ['m2', 'm8'], 0, 3],
-    [['m2', 'm5'], ['m7', 'm6'], 0, 0],
-    [['m3', 'm1'], ['m4', 'm8'], 0, 3],
-    [['m2', 'm4'], ['m5', 'm8'], 0, 3],
-    [['m7', 'm5'], ['m6', 'm1'], 0, 0]
-  ];
-  db.sessions.push({
-    id: 'demo3',
-    title: '8人转2期',
-    date: '2026-11-27',
-    mode: 'doubles',
-    points: '21',
-    status: '进行中',
-    courts: 1,
-    players: db.members.map(function (m) { return m.id; }),
-    matches: rows.map(function (r, i) {
-      return {
-        id: 'dm' + i,
-        t1: r[0],
-        t2: r[1],
-        h1: r[2],
-        h2: r[3],
-        s1: r[2],
-        s2: r[3]
-      };
-    }),
-    createdAt: 1790000000000,
-    endedAt: 0
-  });
-
-  db.currentId = 'demo3';
+  db.members = names;
+  var nm = db.group.name || '';
+  if (!nm || nm === '我的羽毛球群' || nm === '欢乐逻芯羽毛球轮转群') db.group.name = '欢乐逻芯提高群';
   db.seeded = true;
   return db;
 }
+
+/** 群口令：只给知道口令的人灌默认名单；新成员也可以完全跳过，自己建群 */
+var SEED_CODE = 'luoxin';
+var SEED_NAMES = [
+  ['苏相程', 'M'], ['刘永峰', 'M'], ['谢卫平', 'M'], ['罗浚恺', 'M'],
+  ['董显海', 'M'], ['鲁茜', 'F'], ['梁斯毅', 'M'], ['詹鸿源', 'M'],
+  ['谭晓祺', 'F'], ['陈展源', 'M'], ['黎子聪', 'M'], ['黄嘉轩', 'M'], ['付力田', 'M']
+];
+
+/**
+ * 用群口令激活默认名单：只在本地还没有成员时生效，不会覆盖已有数据
+ * @returns {ok, count, group, msg}
+ */
+function seedByCode(code) {
+  var c = String(code || '').trim().toLowerCase();
+  if (!c) return { ok: false, msg: '请输入群口令' };
+  if (c !== SEED_CODE) return { ok: false, msg: '口令不对，向群主确认一下' };
+  var db = load();
+  if ((db.members || []).length) return { ok: true, count: db.members.length, group: db.group.name, msg: '已有成员，没动你的数据' };
+  seed(db);
+  save(db);
+  return { ok: true, count: db.members.length, group: db.group.name };
+}
+
+function seedCode() { return SEED_CODE; }
 
 function hash(str) {
   var h = 0;
@@ -948,12 +886,33 @@ function getSession(db, id) {
   return found;
 }
 
+/** 一局是否真的打了（有比分且不同于起分） */
+function roundRecorded(m) {
+  var s1 = Number(m.s1 || 0), s2 = Number(m.s2 || 0);
+  if (s1 === s2) return false;
+  var h1 = Number(m.h1 || 0), h2 = Number(m.h2 || 0);
+  if (s1 === h1 && s2 === h2) return false;
+  return true;
+}
+
+/**
+ * 结束比赛：没记分的局标成未完成（void），只统计真正打过的局
+ * 返回 { done, voided }
+ */
 function finishSession(db, id) {
   var s = getSession(db, id);
-  if (!s) return;
+  if (!s) return { done: 0, voided: 0 };
+  var done = 0, voided = 0;
+  (s.matches || []).forEach(function (m) {
+    if (roundRecorded(m)) { m.void = false; done++; }
+    else { m.void = true; voided++; }
+  });
   s.status = '已结束';
   s.endedAt = Date.now();
+  s.doneCount = done;
+  s.voidCount = voided;
   save(db);
+  return { done: done, voided: voided };
 }
 
 function reopenSession(db, id) {
@@ -965,6 +924,12 @@ function reopenSession(db, id) {
 }
 
 function deleteSession(db, id) {
+  // 记墓碑：防止云端拉取/整包合并又把这场塞回来（这是"删不掉"的根因）
+  db._del = db._del || [];
+  if (!db._del.some(function (t) { return t.sid === id; })) {
+    db._del.push({ sid: id, at: Date.now() });
+    db._del = db._del.slice(-200);
+  }
   db.sessions = db.sessions.filter(function (s) { return s.id !== id; });
   // 云端也删（public 版由 sync 比对已推送指纹后调用云函数删文档）
   if (db.currentId === id) db.currentId = db.sessions.length ? db.sessions[0].id : '';
@@ -1155,6 +1120,8 @@ module.exports = {
   bakInfo: bakInfo,
   restoreBak: restoreBak,
   ensureSeed: ensureSeed,
+  seedByCode: seedByCode,
+  seedCode: seedCode,
   seed: seed,
   memberMap: memberMap,
   addMembers: addMembers,
@@ -1164,6 +1131,7 @@ module.exports = {
   createSession: createSession,
   getSession: getSession,
   finishSession: finishSession,
+  roundRecorded: roundRecorded,
   reopenSession: reopenSession,
   deleteSession: deleteSession,
   todayStr: todayStr,
@@ -2512,7 +2480,24 @@ function join(code, db) {
 
 /* ---------------------------------- 拉取 ---------------------------------- */
 
+function applyLocalDel(db) {
+  var dels = db._del || [];
+  if (!dels.length) return;
+  var ids = {};
+  dels.forEach(function (t) { ids[t.sid] = 1; });
+  var before = (db.sessions || []).length;
+  db.sessions = (db.sessions || []).filter(function (s) { return !ids[s.id]; });
+  if (before !== db.sessions.length && db.currentId && !db.sessions.some(function (s) { return s.id === db.currentId; })) {
+    db.currentId = db.sessions.length ? db.sessions[0].id : '';
+  }
+}
+
 function pull(db) {
+  var p = pullRaw(db);
+  return p && p.then ? p.then(function (r) { applyLocalDel(db); return r; }) : p;
+}
+
+function pullRaw(db) {
   if (!enabled()) return Promise.resolve({ ok: false, reason: 'cloud-off' });
   var code = db.group && db.group.cloudId;
   if (!code) return Promise.resolve({ ok: false, reason: 'no-group' });
@@ -2911,6 +2896,11 @@ function renderHome() {
     '<div><b>' + (st.rank.length ? Math.round(st.rank.reduce(function (a, r) { return a + r.pct; }, 0) / st.rank.length * 100) + '%' : '50%') + '</b><span>群平均胜率</span></div>' +
     '</div>' +
     '<button class="hero-btn" data-go="setup">发起一场轮转</button>' +
+    (d.members.length ? '' :
+      '<div class="card"><div class="card-h"><b>还没有成员</b></div>' +
+      '<div class="sub">有群口令就点下面激活默认名单（13 人）；没有口令也可以自己建群，成员自己加。</div>' +
+      '<div class="btns"><button class="btn primary" data-act="seedCode">输入群口令</button>' +
+      '<button class="btn ghost" data-act="addGroup">自己建群</button></div></div>') +
     '<div class="btns" style="margin-top:10px"><button class="btn ghost" data-go="pk">单局 PK</button>' +
     '<button class="btn ghost" data-go="club">Club 排行</button></div>' +
     '</div>';
@@ -3736,6 +3726,22 @@ document.addEventListener('click', function (e) {
       });
       break;
     }
+    case 'seedCode': {
+      dialog({
+        title: '输入群口令', input: true, placeholder: '向群主索取，例如 luoxin',
+        okText: '激活名单', cancelText: '取消',
+        text: '口令只用来载入默认 13 人名单；没有口令也能自己建群。',
+        onOk: function (v) {
+          var r = store.seedByCode(v);
+          if (!r.ok) { toast(r.msg || '口令不对'); return; }
+          setupState.selected = [];
+          route = { name: 'home', id: '' };
+          render();
+          toast(r.count ? '已载入 ' + r.count + ' 人' : (r.msg || '已完成'));
+        }
+      });
+      break;
+    }
     case 'shareRes': {
       var sid = node.getAttribute('data-id');
       var dS = db();
@@ -4140,39 +4146,18 @@ try { store.snapshot && store.snapshot(store.load()); } catch (e) {}
 
 render();
 
-/* 网站上的默认名单：seed.json（换浏览器第一眼就有同一批人） */
+/* 默认名单：改成「群口令」激活，非群成员打开是空页，可以自己建群 */
 (function () {
   try {
-    fetch('seed.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.members || !j.members.length) return;
-      var d0 = store.load();
-      if (store.applySeed(d0, j.members)) {
-        toast('已载入默认名单 ' + j.members.length + ' 人');
-        render();
-      }
-    }).catch(function () {});
-  } catch (e) {}
-})();
-
-/* 站点上的公共战绩：scores.json（群主/管理员把群里的战绩汇总后由站长写进去） */
-(function () {
-  try {
-    fetch('scores.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j) return;
-      var arr = Array.isArray(j) ? j : (j.texts || []);
-      if (!arr.length) return;
-      var add = 0, skip = 0, addM = 0;
-      arr.forEach(function (t) {
-        if (typeof t !== 'string') return;
-        var r2 = store.mergeResultText(t);
-        if (!r2.ok) return;
-        add += r2.added; skip += r2.skipped; addM += r2.addedMembers;
-      });
-      if (add) {
-        toast('已合并网站上的公共战绩：+' + add + ' 局');
-        render();
-      }
-    }).catch(function () {});
+    var q = (location.search || '');
+    var m = q.match(/[?&]g=([^&]+)/);
+    if (!m) return;
+    var code = '';
+    try { code = decodeURIComponent(m[1]); } catch (e) { code = m[1]; }
+    var r = store.seedByCode(code);
+    if (r && r.ok && r.count) {
+      setTimeout(function () { toast('已用群口令激活默认名单 ' + r.count + ' 人'); render(); }, 0);
+    }
   } catch (e) {}
 })();
 
