@@ -3105,12 +3105,12 @@ function renderSession(id) {
       var mm = map[pid] || { name: '?' };
       return '<span class="tag' + (mm.gender === 'F' ? ' fem' : '') + '">' + esc(mm.name) + '</span>';
     }).join('') + '</div>' +
-    '<div class="hint">点比分就能改，改完自动保存</div></div>';
+    '<div class="hint">点比分就能改，改完自动保存；长按某一局可删除该局</div></div>';
 
   h += '<div class="card"><div class="list">';
   (s.matches || []).forEach(function (m, i) {
     var rec = stats.isRecorded(m);
-    h += '<div class="match' + (rec ? ' rec' : '') + '">' +
+    h += '<div class="match' + (rec ? ' rec' : '') + '" data-lp="1" data-sid="' + s.id + '" data-i="' + i + '">' +
       '<div class="mno">第' + (i + 1) + '局</div>' +
       '<div class="teams">' +
       '<div class="team">' + m.t1.map(function (pid) {
@@ -3292,12 +3292,60 @@ function render() {
   bindNav();
 }
 
+var lpTimer = null, lpFired = false;
+
+function askDelRound(sid, idx) {
+  var ss = store.getSession(db(), sid);
+  if (!ss || !ss.matches[idx]) return;
+  var m = ss.matches[idx];
+  dialog({
+    title: '删除第 ' + (idx + 1) + ' 局？',
+    text: '这一局的比分和战绩都会去掉，其余局不受影响',
+    okText: '删除', cancelText: '取消',
+    onOk: function () {
+      var dcur = db();
+      var s2 = store.getSession(dcur, sid);
+      if (!s2 || !s2.matches[idx]) return;
+      s2.matches.splice(idx, 1);
+      store.save(dcur);
+      toast('已删除第 ' + (idx + 1) + ' 局');
+      render();
+    }
+  });
+}
+
+(function bindLongPress() {
+  function hit(e) { return e.target.closest ? e.target.closest('[data-lp="1"]') : null; }
+  function start(e) {
+    var el = hit(e);
+    if (!el) return;
+    stop();
+    lpTimer = setTimeout(function () {
+      lpTimer = null; lpFired = true;
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (x) {}
+      askDelRound(el.getAttribute('data-sid'), Number(el.getAttribute('data-i')));
+    }, 550);
+  }
+  function stop() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+  document.addEventListener('touchstart', start, { passive: true });
+  document.addEventListener('touchmove', stop, { passive: true });
+  document.addEventListener('touchend', stop, { passive: true });
+  document.addEventListener('touchcancel', stop, { passive: true });
+  document.addEventListener('contextmenu', function (e) {
+    var el = hit(e);
+    if (!el) return;
+    e.preventDefault();
+    askDelRound(el.getAttribute('data-sid'), Number(el.getAttribute('data-i')));
+  });
+})();
+
 function bindNav() {
   // 事件统一用委托，在 document 上绑一次
 }
 
 /* ---------- 交互 ---------- */
 document.addEventListener('click', function (e) {
+  if (lpFired) { lpFired = false; return; }
   var el = e.target.closest ? e.target.closest('[data-go],[data-act]') : null;
   if (!el) return;
   var d = db();
