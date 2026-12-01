@@ -844,10 +844,27 @@ function renameMember(db, id, name) {
 /**
  * @param opt { title, date, mode, points, courts, players:[id], matches:[{t1,t2}] }
  */
+/** 本群让分设置（没设过就用赛制默认） */
+function hcOf(db, points) {
+  var H2 = require('./handicap.js');
+  return H2.pickCfg(points || '21', (db.group && db.group.hc) || null);
+}
+
+/** 改一项让分并落盘 */
+function setHc(db, key, value) {
+  if (['MM_MF', 'MM_FF', 'MF_FF'].indexOf(key) < 0) return false;
+  db.group.hc = db.group.hc || {};
+  var v = Number(value);
+  if (!isFinite(v) || v < 0 || v > 15) return false;
+  db.group.hc[key] = Math.round(v);
+  return true;
+}
+
 function createSession(db, opt) {
   var map = memberMap(db);
+  var hcCfg = opt.hc || hcOf(db, opt.points);
   var matches = (opt.matches || []).map(function (m, i) {
-    var hc = H.compute(opt.points, m.t1, m.t2, map);
+    var hc = H.compute(opt.points, m.t1, m.t2, map, hcCfg);
     // 导入历史成绩时带着比分进来（s1/s2 有值就用它，否则从起分开始）
     var hasScore = (m.s1 !== undefined && m.s2 !== undefined);
     return {
@@ -869,6 +886,7 @@ function createSession(db, opt) {
     status: '进行中',
     courts: opt.courts || 1,
     vsMode: opt.vsMode || 'balanced',
+    hcCfg: hcCfg,
     players: opt.players || [],
     matches: matches,
     createdAt: Date.now(),
@@ -1129,6 +1147,8 @@ module.exports = {
   toggleGender: toggleGender,
   renameMember: renameMember,
   createSession: createSession,
+  hcOf: hcOf,
+  setHc: setHc,
   getSession: getSession,
   finishSession: finishSession,
   roundRecorded: roundRecorded,
@@ -1158,7 +1178,8 @@ var W_PARTNER = 60; // 搭档重复（第一优先级：每个人尽量只和同
 var W_NEW_PARTNER = 22; // 首次搭档的奖励，鼓励把没配过的组合用起来
 var W_QUAD = 30; // 四人组重复
 var W_OPP = 18; // 对手重复
-var W_DIFF = 26; // 两队强度差（均衡模式）
+var W_DIFF = 26;
+var W_FF_MIX = 900; // 女双 vs 男双/混双：默认不生成（罚分极大，人多时才兜底） // 两队强度差（均衡模式）
 var W_CLUSTER = 24; // 把强人聚成「强局」、弱人聚成「弱局」的偏好（仅档位模式）
 var W_SEL_LEVEL = 40; // 选谁上场时的档位偏好（不能压过上场公平）
 
@@ -1251,8 +1272,19 @@ function bestPairing(teams, st, vsMode) {
     return c === 0 ? -W_NEW_PARTNER : W_PARTNER * (c - 1) + W_PARTNER - W_NEW_PARTNER;
   }
 
+  function allFemale(t) {
+    if (t.length !== 2) return false;
+    for (var i = 0; i < t.length; i++) {
+      var p = st.players[t[i]];
+      if (!p || p.gender !== 'F') return false;
+    }
+    return true;
+  }
+
   function matchCost(a, b) {
     var c = Math.abs(sums[a] - sums[b]) * W_DIFF;
+    // 女双不和男双/混双对阵（只有双方都是女双才允许）
+    if (allFemale(teams[a]) !== allFemale(teams[b])) c += W_FF_MIX;
     var ids = teams[a].concat(teams[b]);
     if (ids.length === 4) c += W_QUAD * (st.quad[quadKey(ids)] || 0);
     var opp = 0;
@@ -1343,9 +1375,10 @@ function generate(opts) {
   var partner = {};
   var opp = {};
   var quad = {};
+  var initPlayed = opts.played || {}; // 中途加人重排时，带上"已打过的局数"
   players.forEach(function (p) {
     pool[p.id] = p;
-    app[p.id] = 0;
+    app[p.id] = Number(initPlayed[p.id] || 0);
     last[p.id] = -1;
   });
 
@@ -1397,12 +1430,25 @@ function generate(opts) {
       }
       var base = lowAll.slice();
       var need = slot - base.length;
-      // 变化 0：欠场次的人都上，再从低一班里补
-      tryPool(base.concat(shuffle(mid.slice()).slice(0, need)), 0);
+      // 中途加人时会出现"欠场次的人不够 1 队"的情况：按上场数从少到多补齐
+      function pickLow(list, k) {
+        var pool2 = players.filter(function (p) { return list.indexOf(p) < 0; });
+        pool2.sort(function (x, y) {
+          var d = app[x.id] - app[y.id];
+          return d !== 0 ? d : (Math.random() < 0.5 ? -1 : 1);
+        });
+        return pool2.slice(0, k).map(function (p) { return p.id; });
+      }
+      // 变化 0：欠场次的人都上，再从欠得少的里补
+      tryPool(base.concat(pickLow(base, need).map(function (id) {
+        return players.filter(function (p) { return p.id === id; })[0];
+      })), 0);
       // 变化 1：换掉 1 个欠场次的人（罚 10），换取搭档新鲜度
       if (base.length >= 1) {
         var b2 = shuffle(base.slice()).slice(1);
-        tryPool(b2.concat(shuffle(mid.slice()).slice(0, need + 1)), 10);
+        tryPool(b2.concat(pickLow(b2, need + 1).map(function (id) {
+          return players.filter(function (p) { return p.id === id; })[0];
+        })), 10);
       }
     }
     if (!bestRound) break;
@@ -1635,8 +1681,27 @@ __def('utils/handicap.js', function (module, exports, require) {
 
 var TABLE = {
   '15': { MM_MF: 3, MM_FF: 5, MF_FF: 4 },
-  '21': { MM_MF: 5, MM_FF: 8, MF_FF: 6 }
+  '21': { MM_MF: 3, MM_FF: 8, MF_FF: 6 }
 };
+
+/** 取某个赛制的默认让分（可被群设置覆盖） */
+function defaults(mode) {
+  var t = TABLE[mode] || TABLE['15'];
+  return { MM_MF: t.MM_MF, MM_FF: t.MM_FF, MF_FF: t.MF_FF };
+}
+
+/** 合并用户设置：只认合法的 0~15 整数 */
+function pickCfg(mode, cfg) {
+  var d = defaults(mode);
+  var out = { MM_MF: d.MM_MF, MM_FF: d.MM_FF, MF_FF: d.MF_FF };
+  if (cfg) {
+    ['MM_MF', 'MM_FF', 'MF_FF'].forEach(function (k) {
+      var v = Number(cfg[k]);
+      if (isFinite(v) && v >= 0 && v <= 15) out[k] = Math.round(v);
+    });
+  }
+  return out;
+}
 
 var LEVEL_VALUE = { MM: 3, MF: 2, FF: 1 };
 
@@ -1663,7 +1728,7 @@ function levelLabel(level) {
 /**
  * 返回 { a, b, text }：a / b 是两队的起分（让分给了弱队）
  */
-function compute(mode, idsA, idsB, memberMap) {
+function compute(mode, idsA, idsB, memberMap, cfg) {
   if (!idsA || !idsB || idsA.length === 1) {
     return { a: 0, b: 0, text: '单打不让分' };
   }
@@ -1672,7 +1737,8 @@ function compute(mode, idsA, idsB, memberMap) {
   var va = LEVEL_VALUE[la];
   var vb = LEVEL_VALUE[lb];
   var key = va >= vb ? la + '_' + lb : lb + '_' + la;
-  var pts = (TABLE[mode] || TABLE['15'])[key] || 0;
+  var table = pickCfg(mode, cfg);
+  var pts = table[key] || 0;
   var a = 0;
   var b = 0;
   if (pts > 0) {
@@ -1688,7 +1754,7 @@ function compute(mode, idsA, idsB, memberMap) {
   return { a: a, b: b, text: text };
 }
 
-module.exports = { compute: compute, teamLevel: teamLevel, levelLabel: levelLabel, TABLE: TABLE };
+module.exports = { compute: compute, teamLevel: teamLevel, levelLabel: levelLabel, TABLE: TABLE, defaults: defaults, pickCfg: pickCfg };
 
 });
 __def('utils/parse.js', function (module, exports, require) {
@@ -3478,7 +3544,7 @@ document.addEventListener('click', function (e) {
       var half = need / 2;
       var t1 = pkState.sel.slice(0, half), t2 = pkState.sel.slice(half);
       var map = store.memberMap(d);
-      var hc = H.compute('21', t1, t2, map);
+      var hc = H.compute('21', t1, t2, map, store.hcOf(db(), '21'));
       var sess = {
         id: store.uid('s'), title: '单局PK · ' + store.todayStr(), date: store.todayStr(),
         mode: pkState.mode, points: '21', status: '已结束', courts: 1, vsMode: 'balanced',
