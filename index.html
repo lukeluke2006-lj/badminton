@@ -1003,7 +1003,7 @@ function shareText(db, session) {
       Number(m.s1) + ':' + Number(m.s2),
       m.t2.map(function (id) { return nmOf(map, id); }).join('/')].join(' '));
   });
-  return out.length > 5 ? out.join('\n') : '';
+  return out.length > 4 ? out.join('\n') : '';
 }
 
 function splitTeam(t) {
@@ -3129,7 +3129,7 @@ function renderSession(id) {
 
   h += '<div class="pad"></div><div class="bottombar">' +
     '<button class="btn ghost" data-act="moreSession" data-id="' + s.id + '">更多</button>' +
-    (done ? '<button class="btn ghost" data-act="shareRes" data-id="' + s.id + '">发群战绩</button>' : '') +
+    (done ? '<button class="btn ghost" data-act="shareNow" data-id="' + s.id + '">分享比分到群</button>' : '') +
     (s.status === '进行中' ? '<button class="btn ghost" data-act="addPlayer" data-id="' + s.id + '">加人</button>' +
       '<button class="btn primary" data-act="finish" data-id="' + s.id + '">结束比赛</button>' :
       '<button class="btn primary" data-act="reopen" data-id="' + s.id + '">重新开始计分</button>') +
@@ -3883,6 +3883,25 @@ document.addEventListener('click', function (e) {
         text: '群友把这段发回群里，群主/管理员收集后粘进「粘贴群里的战绩」，即可并入同一份积分。',
         onOk: function () { copyText(txt, '战绩已复制，去微信群里粘贴'); }
       });
+      break;
+    }
+    case 'shareNow': {
+      var sid0 = node.getAttribute('data-id');
+      var d0 = db(), s0 = store.getSession(d0, sid0);
+      var txt0 = s0 ? store.shareText(d0, s0) : '';
+      if (!txt0) { toast('这场还没有有效比分'); break; }
+      if (navigator.share) {
+        navigator.share({ title: (s0.title || '本场比分'), text: txt0 }).then(function () {
+          toast('已调起分享，选微信里的群');
+        }, function () {
+          dialog({ title: '分享未完成，可复制后粘贴', textarea: true, value: txt0, okText: '复制', cancelText: '关闭',
+            onOk: function () { copyText(txt0, '比分已复制，去微信群粘贴'); } });
+        });
+      } else {
+        dialog({ title: '复制这段比分发到群里', textarea: true, value: txt0, okText: '复制', cancelText: '关闭',
+          text: '群友或管理员粘到「粘贴群里的战绩」即可并入积分',
+          onOk: function () { copyText(txt0, '比分已复制，去微信群粘贴'); } });
+      }
       break;
     }
     case 'shareRank': {
