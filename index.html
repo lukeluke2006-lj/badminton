@@ -3036,6 +3036,18 @@ function renderSetup() {
     '<span class="chip' + (setupState.points === '21' ? ' on' : '') + '" data-act="points" data-v="21">21 分制</span>' +
     '</div></div></div>';
 
+  if (!setupState.hc) setupState.hc = store.hcOf(d, setupState.points);
+  var hc = setupState.hc;
+  h += '<div class="card"><div class="card-h"><b>让分设置</b><span class="sub">给弱的一方起分</span></div>' +
+    ['MM_MF|男双 vs 混双', 'MM_FF|男双 vs 女双', 'MF_FF|混双 vs 女双'].map(function (x) {
+      var k = x.split('|')[0], t = x.split('|')[1];
+      return '<div class="field"><span>' + t + '</span>' +
+        '<input class="hc-in" id="hc_' + k + '" type="number" min="0" max="15" data-k="' + k +
+        '" value="' + hc[k] + '" style="width:64px;text-align:center">' +
+        '<span class="sub">分</span></div>';
+    }).join('') +
+    '<div class="hint">混双对男双默认 3 分；女双默认不和男双/混双对阵。</div></div>';
+
   h += '<div class="card"><div class="card-h"><b>对阵档位</b></div>' +
     '<div class="seg">' +
     ['balanced|均衡', 'high|先打强局', 'low|先打弱局'].map(function (x) {
@@ -3239,7 +3251,8 @@ function renderGroups() {
 /* ---------- setup 状态 ---------- */
 var setupState = {
   mode: 'doubles', points: '21', courts: 1, matches: 8,
-  vsMode: 'balanced', selected: [], newFemale: false, title: ''
+  vsMode: 'balanced', selected: [], newFemale: false, title: '',
+  hc: null
 };
 function selCount() { return setupState.selected.length; }
 function perApp() {
@@ -3395,6 +3408,7 @@ document.addEventListener('click', function (e) {
         title: (title || '').trim() || autoTitle(players.length),
         date: store.todayStr(), mode: setupState.mode, points: setupState.points,
         courts: setupState.courts, vsMode: setupState.vsMode,
+        hc: setupState.hc,
         players: players.map(function (m) { return m.id; }), matches: ms
       });
       route = { name: 'session', id: s.id };
@@ -3893,6 +3907,18 @@ document.addEventListener('click', function (e) {
 /* 输入框内容在重绘时丢失：把输入值暂存 */
 document.addEventListener('input', function (e) {
   if (e.target.id === 'titleInp') setupState.title = e.target.value;
+  var k0 = e.target.getAttribute && e.target.getAttribute('data-k');
+  if (k0 && /^MM_|^MF_/.test(k0)) {
+    var v0 = parseInt(e.target.value, 10);
+    if (isNaN(v0)) v0 = 0;
+    if (v0 < 0) v0 = 0;
+    if (v0 > 15) v0 = 15;
+    setupState.hc = setupState.hc || {};
+    setupState.hc[k0] = v0;
+    var dh = db();
+    store.setHc(dh, k0, v0);
+    store.save(dh);
+  }
 });
 
 document.addEventListener('change', function (e) {
