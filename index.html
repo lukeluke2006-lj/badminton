@@ -2820,6 +2820,11 @@ function esc(s) {
 function fmtPct(p) { return Math.round(p * 100) + '%'; }
 
 /* ---------- 通用弹窗 ---------- */
+function isWeChat() {
+  var ua = navigator.userAgent || '';
+  return /MicroMessenger/i.test(ua) || window.__FORCE_WX === true;
+}
+
 function dialog(opts) {
   var mask = document.createElement('div');
   mask.className = 'mask';
@@ -3890,7 +3895,15 @@ document.addEventListener('click', function (e) {
       var d0 = db(), s0 = store.getSession(d0, sid0);
       var txt0 = s0 ? store.shareText(d0, s0) : '';
       if (!txt0) { toast('这场还没有有效比分'); break; }
-      if (navigator.share) {
+      if (isWeChat()) {
+        // 微信内置浏览器里 navigator.share 会卡在「处理中」，直接给复制方案
+        dialog({
+          title: '复制这段比分，粘到群里',
+          textarea: true, value: txt0, okText: '复制', cancelText: '关闭',
+          text: '微信里不能直接调系统分享。点「复制」后回群粘贴；想发网页链接本身，点右上角 ··· 选「发送给朋友」。',
+          onOk: function () { copyText(txt0, '比分已复制，回群粘贴即可'); }
+        });
+      } else if (navigator.share) {
         navigator.share({ title: (s0.title || '本场比分'), text: txt0 }).then(function () {
           toast('已调起分享，选微信里的群');
         }, function () {
